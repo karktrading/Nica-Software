@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock In, Out & Balance | NICA</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<style>
+:root{--ink:#263447;--muted:#718096;--line:#e8edf3;--purple:#8062b3;--pale:#f5f1fb;--green:#16845b;--red:#bd6a26}.page{max-width:1400px;margin:26px auto;padding:0 22px 42px}.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--purple);margin:0 0 7px}.hero h1{font-size:28px;margin:0;color:var(--ink)}.hero p:last-child{color:var(--muted);margin:7px 0 0}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:17px 0;box-shadow:0 7px 22px #27364b0a}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.panel h2{font-size:18px;margin:0;color:var(--ink)}.hint{font-size:12px;color:var(--muted);margin:5px 0 0}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.summary-card{padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(135deg,#fff,#faf8fd)}.summary-card small{display:block;color:var(--muted);font-weight:700}.summary-card strong{display:block;font-size:24px;color:var(--ink);margin-top:5px}.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.form-card{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff}.form-card h3{margin:0 0 4px;font-size:16px}.form-card p{margin:0 0 14px;color:var(--muted);font-size:12px}.form-card.in{border-top:4px solid #24a477}.form-card.out{border-top:4px solid #df9450}.form-card.item{border-top:4px solid var(--purple)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#526174}.fields input,.fields select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dce3eb;border-radius:8px;background:#fff;font:inherit;color:var(--ink)}.fields input:focus,.fields select:focus{outline:2px solid #e4d9f4;border-color:var(--purple)}.wide{grid-column:1/-1}.btn{display:inline-flex;justify-content:center;align-items:center;background:var(--purple);color:#fff;border:0;border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer;margin-top:12px}.btn.green{background:#16845b}.btn.orange{background:#c47b35}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:11px 12px;border-bottom:1px solid #edf0f4;text-align:left;font-size:12px;white-space:nowrap}th{background:#f7f5fa;color:#586478;font-size:11px;text-transform:uppercase;letter-spacing:.35px;position:sticky;top:0}tbody tr:hover{background:#fbfaff}tbody tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums}.balance-table{min-width:1120px}.balance-table td:nth-child(1){font-weight:750;color:var(--ink)}.balance-cell{font-weight:800;color:#263447}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800}.ok{background:#e7f7ef;color:#18764f}.low{background:#fff2e5;color:#a65d1b}.archive{background:#fff1f0;color:#a63d37;border:1px solid #f2d2cf;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px}.empty{text-align:center!important;padding:22px;color:var(--muted)}.section-tag{display:inline-block;padding:5px 9px;border-radius:7px;background:var(--pale);color:var(--purple);font-size:11px;font-weight:800}@media(max-width:950px){.forms{grid-template-columns:1fr 1fr}.form-card.item{grid-column:1/-1}}@media(max-width:650px){.page{padding:0 12px 30px}.forms,.summary{grid-template-columns:1fr}.form-card.item{grid-column:auto}.panel{padding:14px}.hero h1{font-size:23px}}
+
+.item-search-box{position:relative;width:100%}.item-search-results{position:absolute;z-index:30;top:calc(100% + 3px);left:0;right:0;max-height:230px;overflow:auto;background:#fff;border:1px solid #dce3eb;border-radius:9px;box-shadow:0 10px 25px #26344720;padding:4px}.item-search-option{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.item-search-option:hover,.item-search-option:focus{background:var(--pale);outline:0}.item-search-empty{padding:10px;color:var(--muted);font-size:12px}.item-search-input.is-invalid{border-color:#bd4545!important;outline:2px solid #f8dddd!important}
+</style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-home">
+<header class="admin-topbar"><div class="admin-brand"><img class="admin-brand-logo" src="{{ url_for('static',filename='nica-logo.webp') }}" alt="NICA"><div><strong>NEPAL INSTITUTE OF CULINARY ARTS</strong><span>Stock In, Out &amp; Balance</span></div></div><div class="admin-top-actions"><a href="{{ url_for('dashboard') }}">Admin Dashboard</a><a href="{{ url_for('admin_logout') }}">Log out</a></div></header>
+<main class="page"><div class="hero"><div><p class="eyebrow">INVENTORY · DAILY STOCK RECORD</p><h1>Stock In, Out &amp; Balance</h1><p>Record purchases and usage, then check the latest balance and reorder status.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{{ url_for('inventory_reorder') }}">Reorder Report</a><a class="btn" href="{{ url_for('inventory_movements_report') }}">Movement Report</a><span class="section-tag">NICA INVENTORY</span></div></div>
+{% set ns=namespace(low=0) %}{% for item in rows %}{% if item.balance<=item.reorder_level %}{% set ns.low=ns.low+1 %}{% endif %}{% endfor %}<div class="summary"><div class="summary-card"><small>Active Items</small><strong>{{ rows|length }}</strong></div><div class="summary-card"><small>Items to Reorder</small><strong>{{ ns.low }}</strong></div><div class="summary-card"><small>Today's Date</small><strong style="font-size:18px">{{ today }}</strong></div></div>
+<section class="panel"><div class="panel-head"><div><h2>Record Stock</h2><p class="hint">Choose the correct action. Your balance updates automatically after saving.</p></div></div>
+<div class="forms">
+<div class="form-card in"><h3>＋ Stock In</h3><p>Record items received or purchased.</p><form method="post"><input type="hidden" name="action" value="movement"><input type="hidden" name="movement_type" value="IN"><div class="fields"><label class="wide item-search-wrap">Item
+<div class="item-search-box"><input class="item-search-input" type="text" placeholder="Type to search item..." autocomplete="off" aria-label="Search stock item" required><input type="hidden" name="item_id" class="item-search-id"><div class="item-search-results" role="listbox" hidden>{% for item in items %}<button type="button" class="item-search-option" data-id="{{ item.id }}" data-label="{{ (item.name ~ ' (' ~ item.unit ~ ')')|e }}">{{ item.name }} ({{ item.unit }})</button>{% endfor %}</div></div></label><label>Date<input type="date" name="day" value="{{ today }}" required></label><label>Quantity<input type="number" name="quantity" min="0.001" step="any" placeholder="0" required></label><label class="wide">Price (Rs.)<input type="number" name="movement_price" min="0" step="0.01" placeholder="0.00" value="0"></label><label class="wide">Note (optional)<input name="note" maxlength="1000" placeholder="Supplier / bill reference"></label></div><button class="btn green" type="submit">Save Stock In</button></form></div>
+<div class="form-card out"><h3>− Stock Out</h3><p>Record items used or issued from stock.</p><form method="post"><input type="hidden" name="action" value="movement"><input type="hidden" name="movement_type" value="OUT"><div class="fields"><label class="wide item-search-wrap">Item
+<div class="item-search-box"><input class="item-search-input" type="text" placeholder="Type to search item..." autocomplete="off" aria-label="Search stock item" required><input type="hidden" name="item_id" class="item-search-id"><div class="item-search-results" role="listbox" hidden>{% for item in items %}<button type="button" class="item-search-option" data-id="{{ item.id }}" data-label="{{ (item.name ~ ' (' ~ item.unit ~ ')')|e }}">{{ item.name }} ({{ item.unit }})</button>{% endfor %}</div></div></label><label>Date<input type="date" name="day" value="{{ today }}" required></label><label>Quantity<input type="number" name="quantity" min="0.001" step="any" placeholder="0" required></label><label class="wide">Note (optional)<input name="note" maxlength="1000" placeholder="Kitchen use / issued to"></label></div><button class="btn orange" type="submit">Save Stock Out</button></form></div>
+<div class="form-card item"><h3>＋ Add / Update Item</h3><p>Set the starting stock, unit, record level and price. To update an existing item, enter the same item name; its movement history stays kept intact.</p><form method="post"><input type="hidden" name="action" value="save_item"><div class="fields"><label class="wide">Item Name<input name="name" maxlength="120" required placeholder="e.g. Potato"></label><label>Stock (Opening)<input type="number" name="opening_stock" min="0" step="any" value="0"></label><label>Record Level<input type="number" name="reorder_level" min="0" step="any" value="0"></label><label>KG / Gm / Unit<select name="unit">{% for unit in ['kg','gm','piece','nos','bunch','packet','can','bottle','jar','litre','ml','box','bag','dozen','bora','roll','half','crate','other'] %}<option value="{{ unit }}">{{ unit }}</option>{% endfor %}</select></label><label>Price (Rs.)<input type="number" name="price" min="0" step="0.01" value="0"></label></div><button class="btn" type="submit">Save Item</button></form></div>
+</div></section>
+<section class="panel"><div class="panel-head"><div><h2>Balance Stock</h2><p class="hint">The remaining balance is calculated as opening stock + stock in − stock out.</p></div><span class="section-tag">LIVE BALANCE</span></div><div class="table-wrap"><table class="balance-table"><thead><tr><th>Item</th><th class="num">New Remaining Stock</th><th class="num">Stock In</th><th class="num">Stock Out</th><th class="num">Remaining Balance</th><th class="num">Stock</th><th class="num">Record Level</th><th>KG / Gm</th><th>Status</th><th class="num">Price (Rs.)</th><th>Action</th></tr></thead><tbody>{% for item in rows %}<tr><td>{{ item.name }}</td><td class="num">{{ '%.3f'|format(item.new_remaining_stock) }}</td><td class="num">{{ '%.3f'|format(item.stock_in) }}</td><td class="num">{{ '%.3f'|format(item.stock_out) }}</td><td class="num balance-cell">{{ '%.3f'|format(item.balance) }}</td><td class="num">{{ '%.3f'|format(item.opening_stock) }}</td><td class="num">{{ '%.3f'|format(item.reorder_level) }}</td><td>{{ item.unit }}</td><td><span class="pill {{ 'low' if item.balance<=item.reorder_level else 'ok' }}">{{ 'Reorder' if item.balance<=item.reorder_level else 'OK' }}</span></td><td class="num">{{ '{:,.2f}'.format(item.price) }}</td><td><form method="post" onsubmit="return confirm('Archive this item? Its stock records will be kept.')"><input type="hidden" name="action" value="deactivate_item"><input type="hidden" name="item_id" value="{{ item.id }}"><button class="archive">Archive</button></form></td></tr>{% else %}<tr><td colspan="11" class="empty">No stock items yet. Add your first item above to begin.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="forms" style="grid-template-columns:1fr 1fr">
+<section class="panel"><div class="panel-head"><div><h2>Stock In History</h2><p class="hint">Latest items received.</p></div><span class="pill ok">IN</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Price</th><th>Note</th><th></th></tr></thead><tbody>{% for m in stock_in %}<tr><td>{{ m.day }}</td><td>{{ m.item_name }}</td><td>{{ '%.3f'|format(m.quantity) }} {{ m.unit }}</td><td>{{ '{:,.2f}'.format(m.price) }}</td><td>{{ m.note or '—' }}</td><td><form method="post" onsubmit="return confirm('Delete this record? Stock balance will recalculate.')"><input type="hidden" name="action" value="delete_movement"><input type="hidden" name="movement_id" value="{{ m.id }}"><button class="archive">Delete</button></form></td></tr>{% else %}<tr><td colspan="6" class="empty">No Stock In records yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Stock Out History</h2><p class="hint">Latest items used or issued.</p></div><span class="pill low">OUT</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Note</th><th></th></tr></thead><tbody>{% for m in stock_out %}<tr><td>{{ m.day }}</td><td>{{ m.item_name }}</td><td>{{ '%.3f'|format(m.quantity) }} {{ m.unit }}</td><td>{{ m.note or '—' }}</td><td><form method="post" onsubmit="return confirm('Delete this record? Stock balance will recalculate.')"><input type="hidden" name="action" value="delete_movement"><input type="hidden" name="movement_id" value="{{ m.id }}"><button class="archive">Delete</button></form></td></tr>{% else %}<tr><td colspan="5" class="empty">No Stock Out records yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</div></main>
+
+<script>
+(function(){
+  document.querySelectorAll('.item-search-box').forEach(function(box){
+    const input=box.querySelector('.item-search-input');
+    const hidden=box.querySelector('.item-search-id');
+    const results=box.querySelector('.item-search-results');
+    const options=Array.from(box.querySelectorAll('.item-search-option'));
+    function close(){results.hidden=true;}
+    function filter(){
+      const q=input.value.trim().toLocaleLowerCase();
+      let shown=0;
+      options.forEach(function(option){
+        const match=!q || option.textContent.toLocaleLowerCase().includes(q);
+        option.hidden=!match;
+        if(match) shown++;
+      });
+      let empty=results.querySelector('.item-search-empty');
+      if(!shown){
+        if(!empty){empty=document.createElement('div');empty.className='item-search-empty';empty.textContent='No matching item found. Try another name.';results.appendChild(empty);}
+      } else if(empty){empty.remove();}
+      results.hidden=false;
+    }
+    input.addEventListener('focus',filter);
+    input.addEventListener('input',function(){hidden.value='';input.setCustomValidity('Please select an item from the search results.');input.classList.remove('is-invalid');filter();});
+    options.forEach(function(option){
+      option.addEventListener('click',function(){
+        input.value=option.dataset.label;
+        hidden.value=option.dataset.id;
+        input.setCustomValidity('');input.classList.remove('is-invalid');close();
+      });
+    });
+    input.addEventListener('keydown',function(event){
+      if(event.key==='Escape'){close();}
+      if(event.key==='ArrowDown' && results.hidden){filter();event.preventDefault();}
+      if(event.key==='Enter' && !results.hidden){
+        const first=options.find(function(option){return !option.hidden;});
+        if(first){event.preventDefault();first.click();}
+      }
+    });
+    document.addEventListener('click',function(event){if(!box.contains(event.target))close();});
+    const form=box.closest('form');
+    form.addEventListener('submit',function(event){
+      if(!hidden.value){event.preventDefault();input.setCustomValidity('Please select an item from the search results.');input.classList.add('is-invalid');input.reportValidity();input.focus();}
+    });
+  });
+})();
+</script>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

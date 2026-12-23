@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Batch Management</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body><header><b>NEPAL INSTITUTE OF CULINARY ARTS</b><nav><a href="{{url_for('home')}}">Home</a> {% if admin %}<a href="{{url_for('dashboard')}}">Admin Dashboard</a><a href="{{url_for('admin_logout')}}">Logout</a>{% else %}<a href="{{url_for('admin_login')}}">Admin Login</a>{% endif %}</nav></header><main><h1>Batch &amp; Course Schedule Management</h1>{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}<section class="card"><form method="post"><label>Course<select name="course_id" required>{% for c in courses %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select></label><label>Batch name<input name="name" required placeholder="e.g. August 2026 - Group 1"></label><label>Course Start Date<input type="date" name="start_date"></label><label>Expected End Date<input type="date" name="end_date"></label><button>Add Batch &amp; Schedule</button></form></section><table><tr><th>Course</th><th>Batch</th><th>Course Start Date</th><th>Expected End Date</th><th>Action</th></tr>{% for r in rows %}<tr><td>{{r.course}}</td><td>{{r.name}}</td><td>{{r.start_date or 'Not set'}}</td><td>{{r.end_date or 'Not set'}}</td><td><a class="button-link" href="{{url_for('edit_batch',i=r.id)}}">Edit</a> <form method="post" action="{{url_for('delete_batch',i=r.id)}}"><button class="danger">Delete</button></form></td></tr>{% endfor %}</table></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NICA Connect</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<style>
+:root{--m-purple:#7655a7;--m-light:#f5f1fb;--m-border:#e8e3ef;--m-text:#262238;--m-muted:#777286}
+*{box-sizing:border-box}body{background:#f6f5f8;color:var(--m-text)}
+.m-wrap{max-width:1440px;margin:20px auto;padding:0 16px}.m-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.m-title h1{font-size:25px;margin:0}.m-title p{margin:4px 0 0;color:var(--m-muted);font-size:13px}
+.m-shell{display:grid;grid-template-columns:340px minmax(0,1fr);height:min(78vh,820px);min-height:560px;gap:0;background:#fff;border:1px solid var(--m-border);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2c21400b}
+.m-sidebar{border-right:1px solid var(--m-border);display:flex;flex-direction:column;min-width:0}.m-side-top{padding:17px;border-bottom:1px solid var(--m-border)}.m-side-topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.m-side-topline h2{font-size:18px;margin:0}.m-icon-btn{border:0;border-radius:10px;background:var(--m-light);color:var(--m-purple);font-size:18px;width:36px;height:36px;cursor:pointer}.m-search{width:100%;margin-top:13px;border:1px solid var(--m-border);background:#faf9fc;padding:11px 13px;border-radius:11px;outline:none}.m-search:focus,.m-field:focus,.m-compose textarea:focus{border-color:#a991cb;box-shadow:0 0 0 3px #7655a71a}
+.m-filter{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--m-border)}.m-filter button{border:0;border-radius:20px;padding:7px 12px;background:transparent;color:var(--m-muted);cursor:pointer;font-size:12px}.m-filter button.active{background:var(--m-light);color:var(--m-purple);font-weight:700}
+.m-conversations{overflow:auto;flex:1}.m-conv{width:100%;display:flex;align-items:center;gap:11px;padding:12px 14px;text-align:left;border:0;border-bottom:1px solid #f3f0f6;background:#fff;cursor:pointer}.m-conv:hover{background:#faf8fd}.m-conv.active{background:#f1ebf9}.m-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:#eee7f7;color:#684a98;font-weight:800;overflow:hidden}.m-avatar img{width:100%;height:100%;object-fit:cover}.m-conv-main{min-width:0;flex:1}.m-conv-line{display:flex;justify-content:space-between;gap:8px}.m-conv-name{font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-conv-time{font-size:10px;color:var(--m-muted);white-space:nowrap}.m-conv-last{display:block;color:var(--m-muted);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-unread{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:var(--m-purple);color:#fff;font-size:10px;font-weight:700;margin-left:6px}
+.m-chat{display:flex;flex-direction:column;min-width:0}.m-chat-head{padding:14px 18px;border-bottom:1px solid var(--m-border);display:flex;align-items:center;gap:12px;min-height:75px}.m-chat-info{min-width:0;flex:1}.m-chat-info strong{display:block;font-size:15px}.m-chat-info small{display:block;color:var(--m-muted);font-size:12px;margin-top:3px}.m-head-actions{display:flex;gap:7px}.m-head-actions button{border:1px solid var(--m-border);background:#fff;padding:8px 11px;border-radius:9px;cursor:pointer;color:#5e4a78}.m-messages{flex:1;overflow:auto;padding:20px;background:linear-gradient(#fbfaff,#f8f7fa)}.m-empty{height:100%;min-height:180px;display:grid;place-items:center;text-align:center;color:var(--m-muted);padding:30px}.m-empty strong{display:block;color:#544767;font-size:16px;margin-bottom:5px}.m-message{max-width:min(75%,620px);width:max-content;min-width:120px;margin:9px 0;padding:10px 12px 8px;background:#fff;border:1px solid var(--m-border);border-radius:15px 15px 15px 4px;box-shadow:0 2px 5px #241b3108;overflow-wrap:anywhere}.m-message.mine{margin-left:auto;background:#eee7f7;border-color:#e5d9f3;border-radius:15px 15px 4px 15px}.m-sender{font-size:11px;font-weight:800;color:#7655a7;margin-bottom:5px}.m-body{white-space:pre-wrap;font-size:14px;line-height:1.45}.m-meta{font-size:10px;color:var(--m-muted);margin-top:7px;display:flex;gap:7px;flex-wrap:wrap}.m-attachment{display:block;max-width:min(100%,360px);max-height:260px;border-radius:10px;margin-top:8px}.m-actions{display:flex;gap:5px;margin-top:6px}.m-actions button{border:0;background:transparent;color:#76678a;font-size:11px;padding:3px 5px;cursor:pointer}.m-reply-preview{padding:7px 9px;margin-bottom:7px;border-left:3px solid #9b83bc;background:#f6f2fa;border-radius:5px;color:#655a71;font-size:12px}
+.m-compose{padding:12px 15px 14px;border-top:1px solid var(--m-border);background:#fff}.m-replying{display:none;padding:7px 10px;margin-bottom:8px;background:#f5f1fa;border-radius:8px;font-size:12px;color:#66537d}.m-compose-row{display:flex;align-items:flex-end;gap:8px}.m-compose textarea{flex:1;min-height:45px;max-height:120px;resize:vertical;border:1px solid var(--m-border);border-radius:12px;padding:12px;font:inherit;outline:none}.m-send{border:0;border-radius:11px;background:var(--m-purple);color:#fff;padding:12px 18px;font-weight:700;cursor:pointer}.m-attach{border:1px solid var(--m-border);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;color:#5f4c77}.m-compose-note{font-size:10px;color:var(--m-muted);margin:7px 0 0 2px}.m-preview{display:none;max-width:90px;max-height:70px;object-fit:cover;border-radius:8px;margin:7px 0}.m-toplink{display:flex;gap:8px;align-items:center}.m-toplink a{font-size:13px}
+.m-modal{display:none;position:fixed;inset:0;z-index:1000;background:#17102180;align-items:center;justify-content:center;padding:16px}.m-modal.open{display:flex}.m-dialog{background:#fff;border-radius:16px;width:min(560px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 70px #0003}.m-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--m-border)}.m-dialog-head h3{margin:0;font-size:17px}.m-dialog-body{padding:17px}.m-dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:13px 17px;border-top:1px solid var(--m-border)}.m-field{width:100%;padding:10px 12px;border:1px solid var(--m-border);border-radius:9px;margin:5px 0 12px;outline:none}.m-primary,.m-secondary{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700}.m-primary{background:var(--m-purple);color:white}.m-secondary{background:#f2eff5;color:#5c5069}.m-person-list{max-height:340px;overflow:auto;border:1px solid var(--m-border);border-radius:10px}.m-person{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #f2eff5}.m-person:last-child{border:0}.m-person input{width:17px;height:17px;accent-color:var(--m-purple)}.m-person span{flex:1}.m-person small{display:block;color:var(--m-muted);font-size:11px}.m-section-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--m-muted);font-weight:800;margin:13px 0 7px}.m-member{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f2eff5}.m-member-name{flex:1}.m-role{font-size:10px;color:#7655a7;background:#f2edf8;border-radius:20px;padding:4px 7px}.m-danger{color:#b33b48!important}.m-hint{font-size:12px;color:var(--m-muted)}
+@media(max-width:800px){.m-wrap{padding:0 8px;margin:10px auto}.m-shell{grid-template-columns:1fr;height:calc(100dvh - 155px);min-height:500px}.m-sidebar{border-right:0}.m-chat{display:none}.m-shell.chat-open .m-sidebar{display:none}.m-shell.chat-open .m-chat{display:flex}.m-back{display:inline-block!important}.m-message{max-width:88%}.m-title h1{font-size:21px}.m-head-actions button{padding:7px}.m-chat-head{padding:10px}.m-messages{padding:12px}}
+.m-back{display:none}
+
+/* NICA Connect premium interface */
+body{background:radial-gradient(circle at 10% 0%,#f0e9fa 0,transparent 32%),#f6f5f9}
+.m-wrap{max-width:1540px;margin:18px auto}.m-title{padding:5px 4px 14px}.m-title h1{font-size:27px;letter-spacing:-.6px;color:#302440}.m-title p{font-size:13px}.m-shell{height:calc(100dvh - 190px);min-height:590px;border-radius:22px;box-shadow:0 18px 55px #38234d14;border:1px solid #e7e0ee}
+.m-sidebar{background:linear-gradient(180deg,#fff,#fdfcff)}.m-side-top{padding:20px 18px 15px}.m-side-topline h2{font-size:20px;letter-spacing:-.3px}.m-icon-btn{box-shadow:0 3px 12px #7655a71a;transition:.18s}.m-icon-btn:hover,.m-send:hover{transform:translateY(-1px);filter:brightness(1.04)}.m-search{background:#f7f5fa;border-color:#eee8f3}.m-conversations{scrollbar-width:thin;scrollbar-color:#d6c9e5 transparent}.m-conv{padding:13px 15px;transition:background .15s}.m-avatar{box-shadow:inset 0 0 0 1px #e8dff1}.m-conv.active{background:linear-gradient(90deg,#f0e9f8,#faf8fd);box-shadow:inset 3px 0 #7655a7}.m-chat{background:#fff;min-height:0}.m-chat-head{background:#fff;position:relative;z-index:2;box-shadow:0 3px 12px #31203d06}.m-messages{min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d8cde5 transparent;background:radial-gradient(circle at 85% 12%,#f3eef9 0,transparent 34%),#faf9fc}.m-message{transition:box-shadow .15s,transform .15s}.m-message:hover{box-shadow:0 5px 16px #2d1b4010}.m-compose{position:relative;z-index:2;box-shadow:0 -5px 18px #2b1d3a08;padding:13px 16px max(14px,env(safe-area-inset-bottom))}.m-compose textarea{background:#fbfaff;min-height:48px}.m-send{min-width:82px;box-shadow:0 5px 14px #7655a733;transition:.18s}.m-attach{font-size:19px}.m-head-actions button{transition:.15s}.m-head-actions button:hover{background:#f5f0fa;border-color:#d9cbe8}.m-notice-btn{border:1px solid #e6deed;background:#f7f3fb;color:#624887;border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:700}.m-danger-btn{border:1px solid #f0d7da!important;color:#ad3f4a!important;background:#fff8f8!important}
+@media(min-width:801px){.m-shell{grid-template-columns:365px minmax(0,1fr)}.m-sidebar{min-height:0}.m-conversations{min-height:0}.m-chat{height:100%;min-height:0}.m-messages{flex:1 1 auto}.m-compose{flex:0 0 auto}}
+@media(max-width:800px){.m-shell{height:calc(100dvh - 150px);min-height:480px;border-radius:16px}.m-wrap{margin:8px auto}.m-title{padding:2px 5px 10px}.m-title h1{font-size:22px}.m-chat-head{flex-wrap:wrap}.m-head-actions{width:100%;padding-left:52px}.m-head-actions #search-messages{flex:1!important;width:80px!important}.m-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))}.m-compose-row{gap:6px}.m-send{min-width:64px;padding:12px 13px}}
+
+
+/* Release 3: compact, calm and light NICA Connect styling */
+:root{--m-purple:#8062a8;--m-light:#f5f1fa;--m-border:#ebe6ef;--m-text:#383342;--m-muted:#817b89}
+html,body{background:#faf9fb!important;color:#383342!important}
+body{background:#faf9fb!important}
+.m-wrap{max-width:1380px;margin:12px auto;padding:0 12px}
+.m-title{padding:2px 3px 10px;margin-bottom:8px}
+.m-title h1{font-size:22px!important;font-weight:700;color:#40364c!important;letter-spacing:-.25px}
+.m-title p{font-size:12px;color:#85808c}
+.m-shell{grid-template-columns:300px minmax(0,1fr)!important;height:calc(100dvh - 170px)!important;min-height:440px!important;border-radius:14px!important;border:1px solid #e9e5ed!important;box-shadow:0 5px 20px rgba(50,35,65,.05)!important;background:#fff}
+.m-sidebar{background:#fff!important}.m-side-top{padding:13px 14px 11px!important}.m-side-topline h2{font-size:16px!important;color:#494052}.m-icon-btn{width:32px;height:32px;border-radius:9px;box-shadow:none!important;background:#f3eef8!important;color:#765a9a}
+.m-search{margin-top:9px!important;padding:9px 11px!important;font-size:13px;background:#fbfafc!important;border-color:#ece8ef!important;border-radius:9px!important}
+.m-filter{gap:5px!important;padding:8px 12px!important;background:#fff;border-bottom:1px solid #f0edf2!important}
+.m-filter button{font-size:11px!important;padding:5px 10px!important;border-radius:7px!important;color:#77717f!important;background:#f7f6f8!important;line-height:1.2}
+.m-filter button.active{background:#eee7f5!important;color:#684b8b!important;font-weight:700}
+.m-conv{padding:10px 12px!important;gap:9px!important;border-bottom:1px solid #f4f1f5!important}.m-avatar{width:38px;height:38px;flex-basis:38px;box-shadow:none!important;background:#f0eaf6!important;color:#70558f}
+.m-conv-name{font-size:13px!important;color:#403a47}.m-conv-last{font-size:11px!important;color:#88828e}.m-unread{background:#8a6bb0!important;min-width:17px;height:17px;font-size:9px}
+.m-chat{background:#fff!important}.m-chat-head{min-height:62px!important;padding:10px 13px!important;box-shadow:none!important;border-bottom:1px solid #eeeaf1!important}.m-chat-info strong{font-size:14px!important;color:#403a47}.m-chat-info small{font-size:11px!important}
+.m-head-actions{gap:5px!important}.m-head-actions button{font-size:11px;padding:6px 8px!important;border-radius:7px!important;color:#6c5b7d!important;background:#fff!important;border-color:#eae5ee!important}
+.m-messages{padding:15px!important;background:#fbfafc!important;background-image:none!important}.m-message{max-width:min(72%,580px);padding:9px 11px 7px;margin:7px 0;border-radius:12px!important;box-shadow:none!important;border-color:#eee9f1!important;background:#fff!important}.m-message.mine{background:#f0eaf6!important;border-color:#e8deef!important}.m-body{font-size:13px!important;line-height:1.4}.m-sender{font-size:10px}.m-meta{font-size:9px;margin-top:5px}.m-actions button{font-size:10px}
+.m-compose{padding:9px 12px max(10px,env(safe-area-inset-bottom))!important;box-shadow:none!important;border-top:1px solid #eeeaf1!important;background:#fff!important}.m-compose textarea{min-height:40px!important;max-height:100px;padding:10px!important;font-size:13px;background:#fbfafc!important;border-radius:9px!important}.m-send{min-width:65px!important;padding:10px 14px!important;font-size:12px;box-shadow:none!important;background:#8062a8!important;border-radius:9px!important}.m-attach{padding:8px 10px!important;border-radius:9px!important;font-size:15px}.m-compose-note{font-size:9px;color:#96909b}
+.m-notice-btn{font-size:11px;padding:7px 9px!important;border-radius:8px!important;background:#f4eff8!important;border-color:#eae3f0!important;color:#6e548b!important}
+.m-modal{background:rgba(42,34,49,.32)!important}.m-dialog{border-radius:13px!important;box-shadow:0 12px 35px rgba(30,20,40,.12)!important}.m-dialog-head{padding:13px 15px!important}.m-dialog-body{padding:14px!important}.m-dialog-foot{padding:11px 14px!important}.m-field{padding:9px 10px!important;font-size:13px}
+@media(min-width:801px){.m-shell{grid-template-columns:300px minmax(0,1fr)!important}.m-chat{height:100%;min-height:0}.m-messages{min-height:0;flex:1 1 auto}.m-compose{flex:0 0 auto}}
+@media(max-width:800px){.m-wrap{padding:0 6px!important;margin:7px auto!important}.m-shell{grid-template-columns:1fr!important;height:calc(100dvh - 145px)!important;min-height:420px!important;border-radius:11px!important}.m-title h1{font-size:19px!important}.m-title p{font-size:11px}.m-chat-head{flex-wrap:wrap!important}.m-head-actions{width:100%;padding-left:42px!important}.m-head-actions #search-messages{flex:1!important;width:60px!important}.m-messages{padding:10px!important}.m-message{max-width:88%}.m-compose-row{gap:5px!important}.m-send{min-width:55px!important;padding:10px 11px!important}}
+
+
+/* Release 4 — refined, compact and calm interface */
+:root{--m-purple:#8064a2;--m-light:#f6f2fa;--m-border:#ece7f0;--m-text:#383142;--m-muted:#817b88}
+body{background:#f8f7fa!important;color:#383142}
+header{background:#fff!important;border-bottom:1px solid #eeeaf2!important;box-shadow:none!important}
+.m-wrap{max-width:1360px!important;margin:12px auto!important;padding:0 14px!important}
+.m-title{padding:2px 2px 10px!important;margin:0 0 7px!important}
+.m-title h1{font-size:21px!important;letter-spacing:-.25px!important;font-weight:700!important;color:#44384f!important}
+.m-title p{font-size:12px!important;color:#898391!important}
+.m-toplink{gap:6px!important}
+.m-notice-btn{font-size:12px!important;font-weight:600!important;padding:7px 10px!important;border:1px solid #e9e2ef!important;background:#fff!important;color:#6e5689!important;border-radius:8px!important;box-shadow:none!important}
+.m-shell{grid-template-columns:285px minmax(0,1fr)!important;height:calc(100dvh - 160px)!important;min-height:400px!important;max-height:790px!important;border:1px solid #e9e5ed!important;border-radius:15px!important;box-shadow:0 4px 18px rgba(47,35,60,.045)!important;background:#fff!important}
+.m-sidebar{background:#fff!important;border-right:1px solid #efebf2!important;min-height:0!important}
+.m-side-top{padding:14px 14px 11px!important}
+.m-side-topline h2{font-size:16px!important;font-weight:700!important;color:#453b50!important}
+.m-icon-btn{width:32px!important;height:32px!important;border-radius:8px!important;background:#f5f1f8!important;box-shadow:none!important;font-size:17px!important}
+.m-search{font-size:12px!important;padding:9px 11px!important;border-radius:8px!important;background:#faf9fb!important;border-color:#eeeaf1!important}
+.m-filter{padding:8px 12px!important;gap:5px!important;background:#fff!important}
+.m-filter button{font-size:11px!important;padding:6px 11px!important;border-radius:7px!important;background:#f7f6f8!important;color:#77717f!important}
+.m-filter button.active{background:#eee8f5!important;color:#6e5689!important}
+.m-conversations{min-height:0!important;overscroll-behavior:contain!important}
+.m-conv{gap:9px!important;padding:10px 12px!important;border-bottom:1px solid #f4f1f5!important}
+.m-conv:hover{background:#fbf9fd!important}
+.m-conv.active{background:#f7f3fa!important;box-shadow:inset 3px 0 #9478b0!important}
+.m-avatar{width:38px!important;height:38px!important;flex-basis:38px!important;font-size:13px!important;box-shadow:none!important;background:#f0eaf5!important;color:#71588d!important}
+.m-conv-name{font-size:12px!important;font-weight:650!important;color:#413849!important}
+.m-conv-time{font-size:9px!important}
+.m-conv-last{font-size:11px!important;color:#898391!important;margin-top:3px!important}
+.m-unread{min-width:17px!important;height:17px!important;font-size:9px!important;background:#8a70a7!important}
+.m-chat{min-height:0!important;background:#fff!important}
+.m-chat-head{min-height:62px!important;padding:10px 15px!important;box-shadow:none!important;border-bottom:1px solid #efebf2!important}
+.m-chat-info strong{font-size:13px!important;color:#443b4c!important}
+.m-chat-info small{font-size:10px!important;color:#8a8491!important}
+.m-head-actions{gap:5px!important}
+.m-head-actions button{font-size:11px!important;padding:7px 9px!important;border-radius:7px!important;color:#6c587f!important;background:#fff!important;border-color:#ece7f0!important}
+.m-head-actions #search-messages{font-size:11px!important}
+.m-messages{padding:17px 20px!important;background:#fbfafc!important;overscroll-behavior:contain!important}
+.m-empty{font-size:12px!important;color:#8b8592!important}
+.m-empty strong{font-size:14px!important;color:#5b4e66!important}
+.m-message{max-width:min(72%,560px)!important;min-width:90px!important;padding:9px 11px 7px!important;margin:7px 0!important;border:1px solid #eeeaf1!important;border-radius:13px 13px 13px 4px!important;box-shadow:none!important;background:#fff!important}
+.m-message.mine{background:#f0eaf6!important;border-color:#e9e0f0!important;border-radius:13px 13px 4px 13px!important}
+.m-sender{font-size:10px!important;color:#8064a2!important}
+.m-body{font-size:13px!important;line-height:1.5!important;color:#3e3745!important}
+.m-meta{font-size:9px!important;color:#8c8592!important;margin-top:5px!important}
+.m-actions button{font-size:10px!important;color:#766786!important}
+.m-compose{padding:10px 13px max(11px,env(safe-area-inset-bottom))!important;box-shadow:none!important;border-top:1px solid #efebf2!important;background:#fff!important}
+.m-compose textarea{min-height:42px!important;max-height:100px!important;padding:10px 12px!important;font-size:13px!important;background:#faf9fb!important;border-color:#ece7f0!important;border-radius:10px!important;resize:none!important}
+.m-attach{font-size:16px!important;padding:8px 10px!important;border-color:#ece7f0!important;border-radius:9px!important;color:#765e91!important}
+.m-send{min-width:68px!important;padding:10px 14px!important;font-size:12px!important;border-radius:9px!important;background:#8064a2!important;box-shadow:none!important}
+.m-compose-note{font-size:9px!important;color:#99929f!important;margin-top:5px!important}
+.m-modal{background:rgba(35,27,43,.28)!important;backdrop-filter:blur(2px)}
+.m-dialog{border:1px solid #eee8f2!important;border-radius:14px!important;box-shadow:0 12px 40px rgba(38,26,48,.14)!important}
+.m-dialog-head h3{font-size:15px!important;color:#44384f!important}
+.m-field{font-size:12px!important;border-color:#eae5ed!important}
+.m-primary{background:#8064a2!important}
+.m-secondary{background:#f5f2f7!important;color:#62566d!important}
+@media(min-width:801px){.m-shell{grid-template-columns:285px minmax(0,1fr)!important}.m-sidebar,.m-chat{height:100%!important;min-height:0!important}.m-chat{display:flex!important}.m-conversations{flex:1 1 auto!important}.m-messages{flex:1 1 auto!important}.m-compose{flex:0 0 auto!important}}
+@media(max-width:800px){.m-wrap{padding:0 6px!important;margin:7px auto!important}.m-title{align-items:flex-start!important}.m-title h1{font-size:18px!important}.m-title p{font-size:10px!important}.m-toplink{flex-wrap:wrap!important;justify-content:flex-end!important}.m-notice-btn{font-size:10px!important;padding:6px 8px!important}.m-shell{grid-template-columns:1fr!important;height:calc(100dvh - 142px)!important;min-height:390px!important;max-height:none!important;border-radius:12px!important}.m-sidebar{display:flex!important}.m-chat{display:none!important}.m-shell.chat-open .m-sidebar{display:none!important}.m-shell.chat-open .m-chat{display:flex!important}.m-chat-head{flex-wrap:nowrap!important;padding:8px!important;min-height:56px!important}.m-head-actions{width:auto!important;padding-left:0!important;gap:4px!important}.m-head-actions #search-messages{display:none!important}.m-head-actions button{font-size:10px!important;padding:6px 7px!important}.m-messages{padding:10px!important}.m-message{max-width:88%!important}.m-compose{padding:8px 8px max(9px,env(safe-area-inset-bottom))!important}.m-compose-row{gap:5px!important}.m-send{min-width:55px!important;padding:9px 10px!important}.m-compose-note{display:none!important}}
+@media(max-width:380px){.m-title{flex-wrap:wrap!important}.m-toplink{justify-content:flex-start!important}.m-chat-info small{display:none!important}.m-head-actions button{padding:5px 6px!important}}
+
+
+/* Release 6: softer, brighter NICA palette */
+:root{--m-purple:#9b83b8;--m-light:#f7f2fb;--m-border:#eee8f3;--m-text:#403847;--m-muted:#827b89}
+body{background:#fcfbfd!important;color:#403847!important}
+.m-wrap{background:transparent!important}
+.m-title h1{color:#51445e!important}
+.m-title p{color:#898292!important}
+.m-shell{background:#fff!important;border-color:#eee8f3!important;box-shadow:0 8px 28px rgba(75,54,91,.07)!important}
+.m-sidebar,.m-side-top,.m-chat,.m-chat-head,.m-compose{background:#fff!important}
+.m-search,.m-compose textarea{background:#fcfbfd!important;border-color:#eee8f3!important;color:#403847!important}
+.m-filter button{background:#faf8fc!important;color:#817989!important}
+.m-filter button.active{background:#f1eaf8!important;color:#785f92!important}
+.m-conv.active{background:#faf7fd!important;box-shadow:inset 3px 0 #b39acb!important}
+.m-avatar{background:#f3edf8!important;color:#806b96!important}
+.m-unread{background:#a58cbe!important}
+.m-messages{background:#fdfcfe!important}
+.m-message{background:#fff!important;border-color:#eeeaf2!important}
+.m-message.mine{background:#f5effa!important;border-color:#ece2f4!important}
+.m-sender{color:#8c73a5!important}
+.m-send,.m-primary{background:#a48bbd!important;color:#fff!important;box-shadow:none!important}
+.m-send:hover,.m-primary:hover{background:#9277ad!important}
+.m-icon-btn{background:#f6f1fa!important;color:#806a98!important;box-shadow:none!important}
+.m-attach,.m-head-actions button,.m-notice-btn{background:#fff!important;border-color:#eee8f2!important;color:#806b94!important}
+.m-replying,.m-reply-preview{background:#f8f4fb!important;color:#766883!important}
+.m-role{background:#f5eff9!important;color:#806b98!important}
+.m-modal{background:rgba(45,35,54,.32)!important}
+.m-dialog{box-shadow:0 12px 42px rgba(50,35,60,.12)!important}
+.m-conv:hover,.m-head-actions button:hover{background:#faf7fc!important}
+@media(max-width:800px){.m-shell{border-radius:14px!important}.m-title{padding-left:2px!important}}
+
+</style>
+<style id="nica-connect-readable-theme-r7">
+/* Release 7: high-contrast text on a consistently light interface */
+:root{--m-purple:#8062a8;--m-light:#f7f3fb;--m-border:#e8e2ed;--m-text:#292333;--m-muted:#625b6b}
+html body{background:#fbfaff!important;color:#292333!important}
+.m-wrap,.m-shell,.m-sidebar,.m-chat,.m-side-top,.m-chat-head,.m-compose,.m-dialog,.m-dialog-head,.m-dialog-body,.m-dialog-foot{color:#292333!important}
+.m-shell{background:#fff!important;border-color:#e7e1eb!important}
+.m-sidebar,.m-chat,.m-chat-head,.m-compose,.m-side-top{background:#fff!important}
+.m-title h1,.m-side-topline h2,.m-chat-info strong,.m-dialog-head h3,.m-empty strong{color:#30283a!important}
+.m-title p,.m-chat-info small,.m-conv-time,.m-compose-note,.m-hint,.m-empty,.m-section-label{color:#625b6b!important}
+.m-search,.m-field,.m-compose textarea{background:#fff!important;color:#292333!important;border:1px solid #dcd4e4!important}
+.m-search::placeholder,.m-field::placeholder,.m-compose textarea::placeholder{color:#716a79!important;opacity:1!important}
+.m-filter{background:#fff!important}
+.m-filter button{background:#f6f3f8!important;color:#4d4556!important;border:1px solid #e9e3ee!important}
+.m-filter button.active{background:#e9e0f2!important;color:#4f376b!important;border-color:#d9cbe7!important}
+.m-conv{background:#fff!important;color:#292333!important}
+.m-conv:hover{background:#faf7fd!important}
+.m-conv.active{background:#f2ebf8!important}
+.m-conv-name{color:#30283a!important;font-weight:700!important}
+.m-conv-last{color:#625b6b!important}
+.m-avatar{background:#eee6f5!important;color:#4d3769!important}
+.m-unread{background:#76549d!important;color:#fff!important}
+.m-messages{background:#fbfaff!important}
+.m-message{background:#fff!important;color:#292333!important;border:1px solid #e4deea!important}
+.m-message.mine{background:#eee6f6!important;color:#292333!important;border-color:#dfd2eb!important}
+.m-body,.m-body *{color:#292333!important}
+.m-sender{color:#624184!important}
+.m-meta{color:#625b6b!important}
+.m-actions button{color:#554765!important}
+.m-reply-preview,.m-replying{background:#f5f0f9!important;color:#4d4359!important}
+.m-reply-preview *,.m-replying *{color:#4d4359!important}
+.m-compose{background:#fff!important;border-top:1px solid #e8e2ed!important}
+.m-attach,.m-head-actions button,.m-notice-btn,.m-secondary{background:#fff!important;color:#4e405f!important;border:1px solid #ded6e7!important}
+.m-send,.m-primary{background:#8062a8!important;color:#fff!important;border:1px solid #8062a8!important}
+.m-send:hover,.m-primary:hover{background:#6f5196!important;color:#fff!important}
+.m-icon-btn{background:#f1ebf7!important;color:#563d73!important}
+.m-person,.m-person span,.m-person label,.m-member,.m-member-name{color:#30283a!important}
+.m-person small{color:#625b6b!important}
+.m-role{background:#eee6f5!important;color:#563d73!important}
+.m-danger,.m-danger-btn{color:#a52d3b!important}
+.m-field:focus,.m-search:focus,.m-compose textarea:focus{outline:2px solid #b49bce!important;outline-offset:1px}
+.m-modal{background:rgba(35,27,43,.28)!important}
+.m-dialog{background:#fff!important;color:#292333!important}
+.m-dialog label{color:#30283a!important}
+@media(max-width:700px){.m-shell{background:#fff!important}.m-messages{background:#fbfaff!important}.m-message,.m-message.mine{color:#292333!important}.m-body{color:#292333!important}}
+</style>
+
+<style>
+.m-my-profile{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;margin:0 0 11px;border:1px solid #eee9f2;border-radius:10px;background:#fcfbfd;text-align:left;cursor:pointer;color:#403849}
+.m-my-profile .m-avatar{width:35px;height:35px;flex:0 0 35px}
+.m-my-profile>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.m-my-profile strong{font-size:12px}.m-my-profile small{font-size:10px;color:#827a89}
+.m-profile-edit{font-size:11px;color:#755a97;font-weight:700}
+.m-profile-preview{display:flex;align-items:center;gap:13px;padding:3px 0 17px;margin-bottom:14px;border-bottom:1px solid #f0edf2}
+.m-profile-preview .m-avatar{width:66px;height:66px;flex:0 0 66px;font-size:22px}
+.m-profile-preview>div{display:flex;flex-direction:column;gap:4px}.m-profile-preview strong{font-size:14px;color:#403849}.m-profile-preview small{font-size:11px;color:#817989}
+.m-profile-reset{margin-top:13px}.m-policy-box{margin-top:16px;padding:12px;border:1px solid #eee8f2;border-radius:9px;background:#fbf9fd}
+.m-policy-box label{font-size:12px;font-weight:650;color:#403849}.m-policy-box p{margin:7px 0}
+#profile-photo-message{min-height:17px;margin:10px 0 0}
+@media(max-width:800px){.m-my-profile{margin-bottom:8px}.m-profile-preview .m-avatar{width:58px;height:58px;flex-basis:58px}}
+</style>
+</head>
+<body>
+<header><b>NEPAL INSTITUTE OF CULINARY ARTS</b><nav><a href="{{ url_for('student_portal') if actor_type=='student' else url_for('dashboard') }}">Back</a><a href="{{ url_for('student_logout') if actor_type=='student' else url_for('admin_logout') }}">Logout</a></nav></header>
+<main class="m-wrap">
+ <div class="m-title"><div><h1>NICA Connect</h1><p>One place for NICA students, staff and announcements</p></div><div class="m-toplink">{% if actor_type=='student' %}<a class="m-notice-btn" href="{{ url_for('student_portal') }}">Student portal</a>{% endif %}<button class="m-notice-btn" id="notification-center">🔔 Notifications</button>{% if actor_is_admin %}<a href="{{ url_for('messenger_reports') }}">Reported messages</a>{% endif %}</div></div>
+ <div class="m-shell" id="m-shell">
+  <aside class="m-sidebar">
+   <div class="m-side-top">
+    <button type="button" class="m-my-profile" id="open-my-profile">
+     <span class="m-avatar" id="my-profile-avatar">N</span>
+     <span><strong>My profile photo</strong><small>Change your Messenger photo</small></span>
+     <span class="m-profile-edit">Edit</span>
+    </button>
+    <div class="m-side-topline"><h2>Messages</h2><button class="m-icon-btn" id="new-chat" title="New message">＋</button></div>
+    <input class="m-search" id="conversation-search" placeholder="Search conversations or people...">
+   </div>
+   <div class="m-filter"><button class="active" data-filter="all">All</button><button data-filter="direct">Private</button><button data-filter="group">Groups</button></div>
+   <div class="m-conversations" id="conversation-list">
+   {% for x in conversations %}<button class="m-conv" data-id="{{x.id}}" data-kind="{{x.kind}}" data-photo="{{x.photo_url or ''}}" data-auto="{{ 1 if x.auto_group else 0 }}"><span class="m-avatar">{% if x.photo_url %}<img src="{{x.photo_url}}" alt="">{% else %}{{ x.title[:1]|upper }}{% endif %}</span><span class="m-conv-main"><span class="m-conv-line"><span class="m-conv-name">{{x.title}}</span>{% if x.unread %}<span class="m-unread">{{x.unread}}</span>{% endif %}</span><span class="m-conv-last">{{x.last}}</span></span></button>{% else %}<div class="m-empty"><div><strong>No messages yet</strong>Start a conversation with the NICA community.</div></div>{% endfor %}
+   </div>
+   {% if actor_type=='staff' %}<div class="m-filter"><button id="new-group">＋ Create group</button>{% if actor_is_admin %}<button id="new-announcement">＋ Announcement</button>{% endif %}</div>{% endif %}
+  </aside>
+  <section class="m-chat">
+   <div class="m-chat-head"><button class="m-icon-btn m-back" id="back-to-list" aria-label="Back to conversations">‹</button><span class="m-avatar" id="chat-avatar">N</span><div class="m-chat-info"><strong id="chat-title">Select a conversation</strong><small id="chat-status">Your messages update automatically.</small></div><div class="m-head-actions"><input id="search-messages" class="m-search" placeholder="Search messages" style="width:170px;margin:0;padding:8px"><button id="hide-chat" title="Hide this conversation">Hide</button><button id="group-info" style="display:none">Group info</button><button id="block-user" class="m-danger" style="display:none">Block</button></div></div>
+   <div class="m-messages" id="messages"><div class="m-empty"><div><strong>Welcome to NICA Connect</strong>Select a conversation to view messages.</div></div></div>
+   <form id="send-form" class="m-compose" enctype="multipart/form-data">
+    <div class="m-replying" id="replying"><span id="replying-text"></span> <button type="button" id="cancel-reply" class="m-secondary" style="padding:3px 7px">Cancel</button></div>
+    <img id="attachment-preview" class="m-preview" alt="Attachment preview">
+    <div class="m-compose-row"><label class="m-attach" for="attachment" title="Attach a file">＋</label><input type="file" name="attachment" id="attachment" accept="image/*,video/mp4,video/webm,video/quicktime,.pdf,.doc,.docx,.xls,.xlsx,.txt" hidden><textarea name="message" id="message" maxlength="3000" placeholder="Write a message..." aria-label="Message"></textarea><button class="m-send" type="submit">Send</button></div>
+    <div class="m-compose-note">Enter to send · Shift + Enter for a new line · Photos, videos and documents</div>
+   </form>
+  </section>
+  <aside class="m-details" id="conversation-details">
+   <div class="m-details-top"><strong>Conversation details</strong><span class="m-details-pill" id="details-kind">NICA Connect</span></div>
+   <div class="m-details-profile"><span class="m-avatar m-details-avatar" id="details-avatar">N</span><strong id="details-title">Select a chat</strong><small id="details-subtitle">Your NICA conversations</small></div>
+   <div class="m-details-section"><strong>People</strong><div id="details-people" class="m-details-people"><span class="m-details-muted">Choose a conversation to see participants.</span></div></div>
+   <div class="m-details-section"><strong>Quick actions</strong><button type="button" id="details-group-info" class="m-details-action" style="display:none">Manage group and members</button><button type="button" id="details-hide-chat" class="m-details-action">Hide conversation</button></div>
+   <div class="m-details-foot">Private conversations are visible only to their participants.</div>
+  </aside>
+ </div>
+</main>
+
+<div class="m-modal" id="profile-photo-modal"><div class="m-dialog">
+ <div class="m-dialog-head"><h3>My Messenger profile photo</h3><button class="m-icon-btn" data-close="profile-photo-modal">×</button></div>
+ <div class="m-dialog-body">
+  <div class="m-profile-preview"><span class="m-avatar" id="profile-photo-preview">N</span><div><strong id="profile-photo-name">Your profile</strong><small id="profile-photo-source">Using your NICA profile photo</small></div></div>
+  <div id="profile-photo-upload-controls">
+   <label class="m-section-label" for="profile-photo-file">Upload from gallery or computer</label>
+   <input class="m-field" type="file" id="profile-photo-file" accept="image/jpeg,image/png,image/webp">
+   <p class="m-hint">JPG, PNG or WEBP · Maximum 4 MB. You can also use the camera button beside the file picker.</p>
+   <button class="m-primary" id="save-profile-photo" type="button">Save profile photo</button>
+  </div>
+  <div class="m-profile-reset"><button class="m-secondary" id="reset-profile-photo" type="button">Use my automatic NICA profile photo</button></div>
+  <div id="profile-photo-policy" style="display:none" class="m-policy-box"><label><input type="checkbox" id="manual-photo-policy"> Allow students and staff to change their Messenger profile photos</label><p class="m-hint">Turning this off prevents new manual photo changes. Existing manual photos remain until reset.</p><button class="m-secondary" id="save-photo-policy" type="button">Save permission</button></div>
+  <p class="m-hint" id="profile-photo-message" role="status"></p>
+ </div>
+ <div class="m-dialog-foot"><button class="m-secondary" data-close="profile-photo-modal">Close</button></div>
+</div></div>
+
+<div class="m-modal" id="people-modal"><div class="m-dialog"><div class="m-dialog-head"><h3 id="people-title">New conversation</h3><button class="m-icon-btn" data-close="people-modal">×</button></div><div class="m-dialog-body"><input class="m-field" id="people-search" placeholder="Search name, student ID or staff..." style="margin-bottom:10px"><div class="m-person-list" id="people-list"></div><p class="m-hint" id="people-hint">Select a person to start a private conversation.</p></div><div class="m-dialog-foot"><button class="m-secondary" data-close="people-modal">Cancel</button><button class="m-primary" id="people-confirm">Start chat</button></div></div></div>
+
+<div class="m-modal" id="group-modal"><div class="m-dialog"><div class="m-dialog-head"><h3>Create a group</h3><button class="m-icon-btn" data-close="group-modal">×</button></div><div class="m-dialog-body"><label>Group name</label><input class="m-field" id="group-name" maxlength="100" placeholder="Enter group name"><label>Find students and staff</label><input class="m-field" id="group-search" placeholder="Search people..."><div class="m-person-list" id="group-people"></div><p class="m-hint">You will be added as a group admin. Select the members you want to include.</p></div><div class="m-dialog-foot"><button class="m-secondary" data-close="group-modal">Cancel</button><button class="m-primary" id="create-group-confirm">Create group</button></div></div></div>
+
+<div class="m-modal" id="group-info-modal"><div class="m-dialog"><div class="m-dialog-head"><h3>Group information</h3><button class="m-icon-btn" data-close="group-info-modal">×</button></div><div class="m-dialog-body"><div id="group-admin-tools" style="display:none"><label>Group name</label><input class="m-field" id="group-edit-name" maxlength="100"><button class="m-secondary" id="save-group-name">Save name</button><div class="m-section-label">Group photo</div><input class="m-field" type="file" id="group-photo" accept="image/jpeg,image/png,image/webp,image/gif"><button class="m-secondary" id="upload-group-photo">Upload photo</button><div class="m-section-label">Add members</div><input class="m-field" id="add-member-search" placeholder="Search active students and staff"><div class="m-person-list" id="add-member-list"></div></div><div class="m-section-label">Members</div><div id="group-members"></div><div class="m-section-label">Group actions</div><button class="m-secondary" id="leave-group">Leave group</button> <button class="m-secondary m-danger-btn" id="delete-group" style="display:none">Delete group</button></div><div class="m-dialog-foot"><button class="m-secondary" data-close="group-info-modal">Close</button></div></div></div>
+
+<div class="m-modal" id="notification-center-modal"><div class="m-dialog"><div class="m-dialog-head"><h3>Notifications</h3><button class="m-icon-btn" data-close="notification-center-modal">×</button></div><div class="m-dialog-body"><div id="notification-items" class="m-person-list"><div class="m-empty">Loading notifications…</div></div></div><div class="m-dialog-foot"><button class="m-secondary" id="open-notification-settings">Notification settings</button><button class="m-primary" data-close="notification-center-modal">Done</button></div></div></div>
+<div class="m-modal" id="notification-modal"><div class="m-dialog"><div class="m-dialog-head"><h3>Notification settings</h3><button class="m-icon-btn" data-close="notification-modal">×</button></div><div class="m-dialog-body"><label><input type="checkbox" id="browser-notifications"> Enable browser notifications while NICA Connect is open</label><p class="m-hint">Browser permission is requested only when you enable this option. Notifications while the browser is fully closed require a separate push service.</p><label><input type="checkbox" id="sound-notifications" checked> Play notification sound</label></div><div class="m-dialog-foot"><button class="m-secondary" data-close="notification-modal">Cancel</button><button class="m-primary" id="save-notifications">Save settings</button></div></div></div>
+<script>
+const csrf={{csrf_token|tojson}},actorType={{actor_type|tojson}},actorId={{actor_id|tojson}};
+let activeId=null,activeKind=null,lastId=0,pollTimer=null,statusTimer=null,refreshTimer=null,replyTo=null,peopleCache=[],groupMembers=[],searchMode=false;
+const shell=document.getElementById('m-shell'),list=document.getElementById('conversation-list'),box=document.getElementById('messages');
+async function api(url,opts={}){opts.headers=Object.assign({'X-CSRF-Token':csrf},opts.headers||{});const r=await fetch(url,opts);const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.description||data.error||'Request failed');return data}
+const profileAvatar=document.getElementById('my-profile-avatar');
+const profilePreview=document.getElementById('profile-photo-preview');
+const profileMessage=document.getElementById('profile-photo-message');
+let profilePhotoEnabled=true;
+function setProfilePhotoImage(url){
+ const html=url?'<img src="'+esc(url)+(url.includes('?')?'&':'?')+'v='+Date.now()+'" alt="Profile photo">':esc((actorType==='student'?'S':actorType==='staff'?'N':'N'));
+ profileAvatar.innerHTML=html;profilePreview.innerHTML=html;
+}
+async function loadMyProfilePhoto(){
+ try{
+  const data=await api('/api/messenger/profile-photo');
+  profilePhotoEnabled=!!data.manual_photos_enabled;
+  setProfilePhotoImage(data.photo_url);
+  document.getElementById('profile-photo-source').textContent=data.has_manual_photo?'Using your manual Messenger photo':'Using your NICA profile photo';
+  document.getElementById('profile-photo-upload-controls').style.display=profilePhotoEnabled?'block':'none';
+  document.getElementById('reset-profile-photo').style.display=data.has_manual_photo?'inline-block':'none';
+  document.getElementById('profile-photo-policy').style.display=data.can_manage_policy?'block':'none';
+  document.getElementById('manual-photo-policy').checked=profilePhotoEnabled;
+ }catch(e){profileMessage.textContent=e.message}
+}
+document.getElementById('open-my-profile').onclick=async()=>{profileMessage.textContent='';document.getElementById('profile-photo-file').value='';await loadMyProfilePhoto();showModal('profile-photo-modal')};
+document.getElementById('save-profile-photo').onclick=async()=>{
+ const input=document.getElementById('profile-photo-file');
+ if(!input.files||!input.files.length){profileMessage.textContent='Choose a photo first.';return}
+ const form=new FormData();form.append('photo',input.files[0]);
+ try{const data=await api('/api/messenger/profile-photo',{method:'POST',body:form});setProfilePhotoImage(data.photo_url);profileMessage.textContent='Profile photo updated.';document.getElementById('profile-photo-source').textContent='Using your manual Messenger photo';document.getElementById('reset-profile-photo').style.display='inline-block';await refreshConversations();if(activeId!==null)await openConversation(activeId,document.getElementById('chat-title').textContent,activeKind)}catch(e){profileMessage.textContent=e.message}
+};
+document.getElementById('reset-profile-photo').onclick=async()=>{
+ if(!confirm('Use the photo from your NICA profile again?'))return;
+ try{await api('/api/messenger/profile-photo',{method:'DELETE'});await loadMyProfilePhoto();profileMessage.textContent='Automatic NICA profile photo restored.';await refreshConversations();if(activeId!==null)await openConversation(activeId,document.getElementById('chat-title').textContent,activeKind)}catch(e){profileMessage.textContent=e.message}
+};
+document.getElementById('save-photo-policy').onclick=async()=>{
+ const form=new FormData();form.append('action','set_policy');form.append('enabled',document.getElementById('manual-photo-policy').checked?'1':'0');
+ try{const data=await api('/api/messenger/profile-photo',{method:'POST',body:form});profilePhotoEnabled=data.manual_photos_enabled;document.getElementById('profile-photo-upload-controls').style.display=profilePhotoEnabled?'block':'none';profileMessage.textContent='Photo permission updated.'}catch(e){profileMessage.textContent=e.message}
+};
+loadMyProfilePhoto();
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.m-modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function avatarHtml(item){return item.photo_url?'<img src="'+esc(item.photo_url)+'" alt="">':esc((item.title||item.name||'?').slice(0,1).toUpperCase())}
+function upsertConversation(x){let el=list.querySelector('[data-id="'+x.id+'"]');if(!el){el=document.createElement('button');el.type='button';el.className='m-conv';el.dataset.id=x.id;list.prepend(el)}el.dataset.kind=x.kind;el.dataset.photo=x.photo_url||'';el.dataset.auto=x.auto_group?'1':'0';el.innerHTML='<span class="m-avatar">'+avatarHtml(x)+'</span><span class="m-conv-main"><span class="m-conv-line"><span class="m-conv-name">'+esc(x.title)+'</span>'+(x.unread?'<span class="m-unread">'+x.unread+'</span>':'')+'</span><span class="m-conv-last">'+esc(x.last||'No messages yet')+'</span></span>';el.onclick=()=>openConversation(x.id,x.title,x.kind);el.classList.toggle('active',Number(x.id)===activeId);list.appendChild(el)}
+async function refreshConversations(){try{const rows=await api('/api/messenger/conversations');const ids=new Set(rows.map(x=>String(x.id)));list.querySelectorAll('.m-conv').forEach(el=>{if(!ids.has(el.dataset.id))el.remove()});rows.forEach(upsertConversation);filterConversations()}catch(e){}}
+function filterConversations(){const q=document.getElementById('conversation-search').value.toLowerCase();const filter=document.querySelector('.m-filter button.active')?.dataset.filter||'all';list.querySelectorAll('.m-conv').forEach(el=>{const name=el.querySelector('.m-conv-name')?.textContent.toLowerCase()||'';const last=el.querySelector('.m-conv-last')?.textContent.toLowerCase()||'';el.hidden=!(name.includes(q)||last.includes(q))||!(filter==='all'||el.dataset.kind===filter)})}
+document.getElementById('conversation-search').addEventListener('input',filterConversations);
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterConversations()}));
+let notificationSeen=new Set(),notificationAudio=null;
+async function openNotificationSettings(){const p=await api('/api/messenger/preferences');document.getElementById('browser-notifications').checked=p.browser_notifications;document.getElementById('sound-notifications').checked=p.sound_enabled;showModal('notification-modal')}
+document.getElementById('open-notification-settings').onclick=()=>{closeModal('notification-center-modal');openNotificationSettings()};
+async function showNotificationCenter(){const target=document.getElementById('notification-items');target.innerHTML='<div class="m-empty">Loading notifications…</div>';showModal('notification-center-modal');try{const data=await api('/api/messenger/notifications');target.innerHTML='';if(!data.items.length){target.innerHTML='<div class="m-empty"><div><strong>You are all caught up</strong>No unread messages.</div></div>';return}for(const n of data.items){const row=document.createElement('button');row.type='button';row.className='m-conv';row.innerHTML='<span class="m-avatar">🔔</span><span class="m-conv-main"><span class="m-conv-name">'+esc(n.title)+'</span><span class="m-conv-last">'+esc(n.body)+'</span></span><span class="m-unread">New</span>';row.onclick=()=>{closeModal('notification-center-modal');openConversation(n.conversation_id,n.title,n.kind)};target.appendChild(row)}}catch(e){target.innerHTML='<div class="m-empty">Could not load notifications.</div>'}}
+document.getElementById('notification-center').onclick=showNotificationCenter;
+document.getElementById('save-notifications').onclick=async()=>{const enabled=document.getElementById('browser-notifications').checked;if(enabled&&'Notification'in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();if(permission!=='granted'){document.getElementById('browser-notifications').checked=false;alert('Browser permission was not granted. You can still use in-app unread counts.')}}else if(enabled&&(!('Notification'in window)||Notification.permission!=='granted')){document.getElementById('browser-notifications').checked=false;alert('Browser notifications are not available or permission is blocked.')}try{await api('/api/messenger/preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({browser_notifications:document.getElementById('browser-notifications').checked,sound_enabled:document.getElementById('sound-notifications').checked})});closeModal('notification-modal')}catch(e){alert(e.message)}};
+async function pollNotifications(){try{const x=await api('/api/messenger/notifications');for(const n of x.items.slice().reverse()){if(notificationSeen.has(n.id))continue;notificationSeen.add(n.id);if(x.browser&&'Notification'in window&&Notification.permission==='granted'&&document.visibilityState==='hidden'){const note=new Notification(n.title,{body:n.body,tag:'nica-msg-'+n.id});note.onclick=()=>{window.focus();openConversation(n.conversation_id,n.title,n.kind);note.close()}}if(x.sound&&notificationSeen.size>1&&document.visibilityState==='visible'){try{const C=window.AudioContext||window.webkitAudioContext;if(C){const a=new C(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=740;g.gain.value=.035;o.start();o.stop(a.currentTime+.09);o.onended=()=>a.close()}}catch(e){}}}if(notificationSeen.size>400)notificationSeen=new Set([...notificationSeen].slice(-200))}catch(e){}}
+async function heartbeat(){try{await api('/api/messenger/presence',{method:'POST'})}catch(e){}}
+function fmtDate(value){return value?value.slice(0,16).replace('T',' '):''}
+function renderMessage(m){const d=document.createElement('article');d.className='m-message '+(m.mine?'mine':'');d.dataset.messageId=m.id;let html='';if(activeKind!=='direct'&&!m.mine)html+='<div class="m-sender">'+esc(m.sender_name)+'</div>';if(m.reply_to)html+='<div class="m-reply-preview">↪ '+esc(m.reply_to)+'</div>';if(m.body)html+='<div class="m-body">'+esc(m.body)+'</div>';if(m.attachment){if((m.attachment_mime||'').startsWith('image/'))html+='<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="m-attachment" src="'+esc(m.attachment_url)+'" alt="'+esc(m.attachment)+'"></a>';else if((m.attachment_mime||'').startsWith('video/'))html+='<video class="m-attachment" controls preload="metadata" src="'+esc(m.attachment_url)+'"></video>';else html+='<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment)+'</a>'}html+='<div class="m-meta"><span>'+esc(fmtDate(m.created_at))+'</span>'+(m.edited?' <span>edited</span>':'')+(m.mine&&m.recipient_count?'<span>Delivered '+m.delivered_count+'/'+m.recipient_count+' · Read '+m.read_count+'/'+m.recipient_count+'</span>':'')+'</div>';if(!m.deleted){html+='<div class="m-actions"><button data-reply="'+m.id+'" data-body="'+esc(m.body).replace(/"/g,'&quot;')+'">Reply</button>';if(m.mine)html+='<button data-edit="'+m.id+'">Edit</button><button data-delete="'+m.id+'">Delete</button>';else html+='<button data-report="'+m.id+'">Report</button>';html+='</div>'}d.innerHTML=html;return d}
+async function loadMessages(reset=false){if(!activeId||(!reset&&searchMode))return;const wasNearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;if(reset){searchMode=false;box.innerHTML='';lastId=0}const rows=await api('/api/messenger/conversations/'+activeId+'/messages?'+(reset?'latest=1':'after='+lastId));for(const m of rows){lastId=Math.max(lastId,m.id);box.appendChild(renderMessage(m))}if(reset|| (rows.length&&wasNearBottom))box.scrollTop=box.scrollHeight}
+let loadingOlder=false;box.addEventListener('scroll',async()=>{if(box.scrollTop>30||loadingOlder||!activeId||!box.firstElementChild)return;const first=box.querySelector('.m-message');if(!first)return;const firstId=Number(first.dataset.messageId||0);if(!firstId)return;loadingOlder=true;const oldHeight=box.scrollHeight;try{const rows=await api('/api/messenger/conversations/'+activeId+'/messages?before='+firstId);for(const m of rows){const node=renderMessage(m);node.dataset.messageId=m.id;box.insertBefore(node,box.firstChild)}box.scrollTop=box.scrollHeight-oldHeight}catch(e){}finally{loadingOlder=false}});
+async function openConversation(id,title,kind){activeId=id;activeKind=kind;lastId=0;replyTo=null;document.getElementById('replying').style.display='none';document.getElementById('chat-title').textContent=title||'Conversation';document.getElementById('chat-status').textContent=kind==='group'?'Group conversation':'Private conversation';const avatar=document.getElementById('chat-avatar');const activeEl=list.querySelector('[data-id="'+id+'"]');const photo=activeEl?activeEl.dataset.photo:'';avatar.innerHTML=photo?'<img src="'+esc(photo)+'" style="width:100%;height:100%;object-fit:cover" alt="">':esc((title||'?').slice(0,1).toUpperCase());document.getElementById('details-title').textContent=title||'Conversation';document.getElementById('details-subtitle').textContent=kind==='group'?'Group conversation':'Private conversation';document.getElementById('details-kind').textContent=kind==='group'?'GROUP':'PRIVATE';document.getElementById('details-avatar').innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc((title||'?').slice(0,1).toUpperCase());document.getElementById('details-group-info').style.display=kind==='group'?'block':'none';const peopleBox=document.getElementById('details-people');peopleBox.innerHTML='<span class="m-details-muted">Loading participants…</span>';try{const members=kind==='group'?await api('/api/messenger/conversations/'+id+'/members'):await api('/api/messenger/conversations/'+id+'/participants');peopleBox.innerHTML='';members.slice(0,8).forEach(m=>{const row=document.createElement('div');row.className='m-details-person';const photoUrl=m.photo_url||((m.type==='student'||m.type==='staff')?'/messenger/avatar/'+m.type+'/'+m.id:'');const pic=photoUrl?'<img src="'+esc(photoUrl)+'" alt="">':esc((m.name||'?').slice(0,1).toUpperCase());row.innerHTML='<span class="m-avatar">'+pic+'</span><span>'+esc(m.name)+'</span>';peopleBox.appendChild(row)});if(members.length>8){const more=document.createElement('span');more.className='m-details-muted';more.textContent='+'+(members.length-8)+' more members';peopleBox.appendChild(more)}if(!members.length)peopleBox.innerHTML='<span class="m-details-muted">No participants found.</span>'}catch(e){peopleBox.innerHTML='<span class="m-details-muted">Participant details unavailable.</span>'}document.getElementById('group-info').style.display=kind==='group'?'inline-block':'none';document.getElementById('hide-chat').style.display='inline-block';document.getElementById('leave-group').style.display=(kind==='group'&&!(activeEl&&activeEl.dataset.auto==='1'))?'inline-block':'none';document.getElementById('block-user').style.display='none';document.querySelectorAll('.m-conv').forEach(x=>x.classList.toggle('active',Number(x.dataset.id)===id));shell.classList.add('chat-open');await loadMessages(true);if(pollTimer)clearInterval(pollTimer);if(statusTimer)clearInterval(statusTimer);pollTimer=setInterval(()=>loadMessages(false).catch(()=>{}),2500);statusTimer=setInterval(async()=>{try{const x=await api('/api/messenger/conversations/'+activeId+'/typing');document.getElementById('chat-status').textContent=x.typing?'Someone is typing…':(x.online+' participant(s) online')}catch(e){}},3500);if(actorType==='student'&&kind==='direct'){try{const people=await api('/api/messenger/conversations/'+id+'/participants');const other=people.find(x=>x.type==='student'&&x.id!==Number(actorId));if(other){const b=document.getElementById('block-user');b.style.display='inline-block';b.dataset.other=other.id}}catch(e){}}}
+list.querySelectorAll('.m-conv').forEach(el=>el.addEventListener('click',()=>openConversation(Number(el.dataset.id),el.querySelector('.m-conv-name').textContent,el.dataset.kind)));
+document.getElementById('back-to-list').onclick=()=>shell.classList.remove('chat-open');
+async function getPeople(q=''){const rows=await api('/api/messenger/people'+(q?'?q='+encodeURIComponent(q):''));return rows}
+function personRows(target,people,checkbox=true){target.innerHTML='';if(!people.length){target.innerHTML='<div class="m-empty">No matching people found.</div>';return}for(const p of people){const row=document.createElement('label');row.className='m-person';row.innerHTML=(checkbox?'<input type="checkbox" value="'+esc(p.type+':'+p.id)+'">':'')+'<span><b>'+esc(p.name)+'</b><small>'+esc(p.detail||p.type)+'</small></span><small>'+esc(p.type==='student'?'Student':'Staff')+'</small>';target.appendChild(row)}}
+let peopleMode='direct';async function openPeople(mode){peopleMode=mode;document.getElementById('people-title').textContent=mode==='direct'?'New private conversation':'Select members';document.getElementById('people-hint').textContent=mode==='direct'?'Select one person to start a private conversation.':'Choose the members for your group.';document.getElementById('people-confirm').textContent=mode==='direct'?'Start chat':'Add selected';document.getElementById('people-search').value='';peopleCache=await getPeople();personRows(document.getElementById('people-list'),peopleCache,true);showModal('people-modal')}
+document.getElementById('new-chat').onclick=()=>openPeople('direct');document.getElementById('people-search').addEventListener('input',async e=>{peopleCache=await getPeople(e.target.value);personRows(document.getElementById('people-list'),peopleCache,true)});
+document.getElementById('people-confirm').onclick=async()=>{const selected=[...document.querySelectorAll('#people-list input:checked')].map(x=>x.value.split(':'));if(!selected.length){alert('Select a person first.');return}try{if(peopleMode==='direct'){if(selected.length!==1){alert('Select only one person for a private chat.');return}const [type,id]=selected[0];const x=await api('/api/messenger/direct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:type,member_id:Number(id)})});upsertConversation(x);closeModal('people-modal');await openConversation(x.id,x.title,x.kind)}else{const [type,id]=selected[0];await api('/api/messenger/conversations/'+activeId+'/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:type,member_id:Number(id)})});closeModal('people-modal');await showGroupInfo()}}catch(e){alert(e.message)}};
+{% if actor_type=='staff' %}
+document.getElementById('new-group').onclick=async()=>{document.getElementById('group-name').value='';document.getElementById('group-search').value='';const people=await getPeople();personRows(document.getElementById('group-people'),people,true);showModal('group-modal')};
+document.getElementById('group-search').addEventListener('input',async e=>personRows(document.getElementById('group-people'),await getPeople(e.target.value),true));
+document.getElementById('create-group-confirm').onclick=async()=>{const title=document.getElementById('group-name').value.trim();if(!title){alert('Enter a group name.');return}const members=[...document.querySelectorAll('#group-people input:checked')].map(x=>{const [type,id]=x.value.split(':');return {type,id:Number(id)}});try{const x=await api('/api/messenger/groups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,members})});upsertConversation(x);closeModal('group-modal');await openConversation(x.id,x.title,x.kind)}catch(e){alert(e.message)}};
+{% if actor_is_admin %}document.getElementById('new-announcement').onclick=async()=>{const title=prompt('Announcement title:');if(!title)return;try{const x=await api('/api/messenger/conversations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'announcement',title})});upsertConversation(x);await openConversation(x.id,x.title,x.kind)}catch(e){alert(e.message)}};{% endif %}
+{% endif %}
+async function showGroupInfo(){if(!activeId||activeKind!=='group')return;try{groupMembers=await api('/api/messenger/conversations/'+activeId+'/members');const mine=groupMembers.find(x=>x.type===actorType&&Number(x.id)===Number(actorId));const admin=!!(mine&&mine.role==='admin');document.getElementById('group-admin-tools').style.display=admin?'block':'none';document.getElementById('delete-group').style.display=admin?'inline-block':'none';document.getElementById('group-edit-name').value=document.getElementById('chat-title').textContent;const boxMembers=document.getElementById('group-members');boxMembers.innerHTML='';for(const m of groupMembers){const row=document.createElement('div');row.className='m-member';row.innerHTML='<span class="m-member-name"><b>'+esc(m.name)+'</b><br><small>'+esc(m.type)+'</small></span>'+(m.role==='admin'?'<span class="m-role">Group admin</span>':'<span class="m-role">Member</span>')+(admin&&!(m.type===actorType&&Number(m.id)===Number(actorId))?(m.role==='admin'?'<button class="m-secondary" data-demote="'+esc(m.type)+':'+m.id+'" style="padding:5px 8px">Make member</button>':'<button class="m-secondary" data-promote="'+esc(m.type)+':'+m.id+'" style="padding:5px 8px">Make admin</button>')+'<button class="m-secondary" data-remove="'+esc(m.type)+':'+m.id+'" style="padding:5px 8px">Remove</button>':'');boxMembers.appendChild(row)}async function changeMemberRole(button,role){const [type,id]=button.dataset.promote?button.dataset.promote.split(':'):button.dataset.demote.split(':');try{await api('/api/messenger/conversations/'+activeId+'/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:type,member_id:Number(id),role})});await showGroupInfo()}catch(e){alert(e.message)}}boxMembers.querySelectorAll('[data-promote]').forEach(b=>b.onclick=()=>changeMemberRole(b,'admin'));boxMembers.querySelectorAll('[data-demote]').forEach(b=>b.onclick=()=>changeMemberRole(b,'member'));boxMembers.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{const [type,id]=b.dataset.remove.split(':');if(!confirm('Remove this member from the group?'))return;try{await api('/api/messenger/conversations/'+activeId+'/members',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:type,member_id:Number(id)})});await showGroupInfo()}catch(e){alert(e.message)}});if(admin){document.getElementById('add-member-search').value='';peopleCache=(await getPeople()).filter(p=>!groupMembers.some(m=>m.type===p.type&&Number(m.id)===Number(p.id)));personRows(document.getElementById('add-member-list'),peopleCache,false);document.getElementById('add-member-list').querySelectorAll('.m-person').forEach((row,i)=>{const p=peopleCache[i];row.style.cursor='pointer';row.onclick=async()=>{try{await api('/api/messenger/conversations/'+activeId+'/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:p.type,member_id:p.id})});await showGroupInfo()}catch(e){alert(e.message)}}})}showModal('group-info-modal')}catch(e){alert(e.message)}}
+document.getElementById('hide-chat').onclick=async()=>{if(!activeId||!confirm('Hide this conversation from your inbox? Other participants will keep their chat history.'))return;try{await api('/api/messenger/conversations/'+activeId+'/hide',{method:'POST'});const el=list.querySelector('[data-id="'+activeId+'"]');if(el)el.remove();activeId=null;activeKind=null;box.innerHTML='<div class="m-empty"><div><strong>Conversation hidden</strong>Choose another conversation.</div></div>';shell.classList.remove('chat-open');refreshConversations()}catch(e){alert(e.message)}};
+document.getElementById('leave-group').onclick=async()=>{if(!activeId||!confirm('Leave this group? You will no longer receive its messages.'))return;try{await api('/api/messenger/conversations/'+activeId+'/leave',{method:'POST'});closeModal('group-info-modal');const el=list.querySelector('[data-id="'+activeId+'"]');if(el)el.remove();activeId=null;activeKind=null;shell.classList.remove('chat-open');refreshConversations()}catch(e){alert(e.message)}};
+document.getElementById('delete-group').onclick=async()=>{if(!activeId||!confirm("Deactivate this group and remove it from all members inboxes? This cannot be undone."))return;try{await api('/api/messenger/conversations/'+activeId+'/delete',{method:'POST'});closeModal('group-info-modal');const el=list.querySelector('[data-id="'+activeId+'"]');if(el)el.remove();activeId=null;activeKind=null;shell.classList.remove('chat-open');refreshConversations()}catch(e){alert(e.message)}};
+document.getElementById('group-info').onclick=showGroupInfo;document.getElementById('details-group-info').onclick=showGroupInfo;document.getElementById('details-hide-chat').onclick=()=>document.getElementById('hide-chat').click();
+document.getElementById('add-member-search').addEventListener('input',async e=>{const people=(await getPeople(e.target.value)).filter(p=>!groupMembers.some(m=>m.type===p.type&&Number(m.id)===Number(p.id)));const target=document.getElementById('add-member-list');personRows(target,people,false);target.querySelectorAll('.m-person').forEach((row,i)=>{const p=people[i];row.onclick=async()=>{try{await api('/api/messenger/conversations/'+activeId+'/members',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_type:p.type,member_id:p.id})});await showGroupInfo()}catch(err){alert(err.message)}}})});
+document.getElementById('save-group-name').onclick=async()=>{const title=document.getElementById('group-edit-name').value.trim();try{const x=await api('/api/messenger/conversations/'+activeId+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title})});document.getElementById('chat-title').textContent=x.title;upsertConversation(x);alert('Group name updated.')}catch(e){alert(e.message)}};
+document.getElementById('upload-group-photo').onclick=async()=>{const f=document.getElementById('group-photo').files[0];if(!f){alert('Choose a photo first.');return}const fd=new FormData();fd.append('photo',f);try{const x=await api('/api/messenger/conversations/'+activeId+'/photo',{method:'POST',body:fd});document.getElementById('chat-avatar').innerHTML='<img src="'+esc(x.photo_url)+'?t='+Date.now()+'" style="width:100%;height:100%;object-fit:cover">';const item=list.querySelector('[data-id="'+activeId+'"]');if(item){item.dataset.photo=x.photo_url;item.querySelector('.m-avatar').innerHTML='<img src="'+esc(x.photo_url)+'?t='+Date.now()+'" alt="">'}alert('Group photo updated.')}catch(e){alert(e.message)}};
+const attachment=document.getElementById('attachment'),preview=document.getElementById('attachment-preview');attachment.addEventListener('change',()=>{const f=attachment.files[0];if(f&&f.type.startsWith('image/')){preview.src=URL.createObjectURL(f);preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}});
+document.getElementById('message').addEventListener('input',()=>{if(activeId)api('/api/messenger/conversations/'+activeId+'/typing',{method:'POST'}).catch(()=>{})});
+document.getElementById('send-form').addEventListener('submit',async e=>{e.preventDefault();if(!activeId){alert('Choose a conversation first.');return}const fd=new FormData(e.target);if(replyTo)fd.append('reply_to_id',replyTo);try{await api('/api/messenger/conversations/'+activeId+'/send',{method:'POST',body:fd});searchMode=false;document.getElementById('message').value='';attachment.value='';preview.style.display='none';preview.removeAttribute('src');replyTo=null;document.getElementById('replying').style.display='none';await loadMessages(true);await refreshConversations()}catch(err){alert(err.message)}});
+// Enter sends; Shift+Enter inserts a new line. Ignore IME composition.
+const messageInput=document.getElementById('message'),sendForm=document.getElementById('send-form');
+messageInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(typeof sendForm.requestSubmit==='function')sendForm.requestSubmit();else sendForm.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}});
+document.getElementById('cancel-reply').onclick=()=>{replyTo=null;document.getElementById('replying').style.display='none'};
+box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.reply||b.dataset.edit||b.dataset.delete||b.dataset.report;if(!id)return;try{if(b.dataset.reply){replyTo=Number(id);document.getElementById('replying-text').textContent='Replying to: '+(b.dataset.body||'').slice(0,100);document.getElementById('replying').style.display='block';document.getElementById('message').focus();return}if(b.dataset.edit){const value=prompt('Edit your message:');if(value!==null)await api('/api/messenger/messages/'+id+'/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:value})})}else if(b.dataset.delete){if(!confirm('Delete this message for everyone in this conversation?'))return;await api('/api/messenger/messages/'+id+'/delete',{method:'POST'})}else{const reason=prompt('Why are you reporting this message?');if(reason)await api('/api/messenger/messages/'+id+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})})}await loadMessages(true)}catch(err){alert(err.message)}});
+document.getElementById('search-messages').addEventListener('keydown',async e=>{if(e.key==='Enter'&&activeId){e.preventDefault();try{if(!e.target.value.trim()){await loadMessages(true);return}const rows=await api('/api/messenger/conversations/'+activeId+'/search?q='+encodeURIComponent(e.target.value));searchMode=true;box.innerHTML='';for(const x of rows){const d=document.createElement('article');d.className='m-message';d.innerHTML='<div class="m-body">'+esc(x.body)+'</div><div class="m-meta">'+esc(fmtDate(x.created_at))+'</div>';box.appendChild(d)}if(!rows.length)box.innerHTML='<div class="m-empty">No matching messages.</div>'}catch(err){alert(err.message)}}});
+document.getElementById('block-user').onclick=async()=>{const id=document.getElementById('block-user').dataset.other;if(id&&confirm('Block this student from messaging you?')){try{await api('/api/messenger/block/'+id,{method:'POST'});alert('Participant blocked.')}catch(e){alert(e.message)}}};
+heartbeat();setInterval(heartbeat,30000);refreshConversations();refreshTimer=setInterval(refreshConversations,10000);pollNotifications();setInterval(pollNotifications,5000);
+</script>
+<script src="{{ url_for('static',filename='nica-camera.js') }}" defer></script><script src="{{ url_for('static',filename='nica-navigation.js') }}" defer></script><script src="{{ url_for('static',filename='pwa.js') }}" defer></script>
+
+<style id="nica-connect-release8-three-panel">
+.m-shell{grid-template-columns:285px minmax(360px,1fr) 245px!important}
+.m-details{display:flex;flex-direction:column;min-width:0;background:#fff;border-left:1px solid #ece7f0;color:#30283a;overflow:auto}
+.m-details-top{padding:17px 15px 12px;border-bottom:1px solid #efebf2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.m-details-top strong{font-size:13px;color:#40364b}.m-details-pill{font-size:10px;padding:4px 7px;border-radius:20px;background:#f1ebf7;color:#654c81}
+.m-details-profile{padding:23px 14px 18px;display:flex;align-items:center;flex-direction:column;text-align:center;gap:7px;border-bottom:1px solid #f0edf2}
+.m-details-avatar{width:68px;height:68px;flex-basis:68px;font-size:22px}.m-details-profile strong{font-size:13px;color:#352d3d}.m-details-profile small{font-size:11px;color:#746c7b}
+.m-details-section{padding:15px 14px;border-bottom:1px solid #f0edf2}.m-details-section>strong{font-size:11px;color:#6e6377;display:block;margin-bottom:10px}.m-details-people{display:flex;flex-direction:column;gap:9px}.m-details-person{display:flex;align-items:center;gap:8px;font-size:11px;color:#403849}.m-details-person .m-avatar{width:29px;height:29px;flex-basis:29px;font-size:10px}.m-details-muted{font-size:11px;color:#817989;line-height:1.5}.m-details-action{display:block;width:100%;text-align:left;border:1px solid #ebe5f0;background:#fff;border-radius:8px;padding:9px 10px;margin:6px 0;color:#57466a;font-size:11px;cursor:pointer}.m-details-action:hover{background:#f8f5fb}.m-details-foot{margin-top:auto;padding:13px 14px;font-size:10px;color:#827a89;line-height:1.5;background:#fcfbfd}
+@media(max-width:1100px){.m-shell{grid-template-columns:260px minmax(0,1fr)!important}.m-details{display:none!important}}
+@media(max-width:800px){.m-shell{grid-template-columns:1fr!important}.m-details{display:none!important}}
+</style>
+
+</body></html>

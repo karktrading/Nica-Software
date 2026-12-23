@@ -1,0 +1,328 @@
+<!doctype html>
+
+<html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Attendance Reports | NICA</title> <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+
+<style> .report-tabs {     display: flex;     gap: 12px;     margin: 20px 0;     flex-wrap: wrap; } .report-tabs a {     display: inline-block;     padding: 12px 28px;     background: #173b59;     color: #ffffff !important;     text-decoration: none;     border-radius: 8px;     font-weight: bold;     border: 2px solid #173b59; } .report-tabs a:hover {     background: #1e668d;     border-color: #1e668d; } .report-tabs a.active {     background: #d7a84b;     color: #173b59 !important;     border-color: #d7a84b; } </style>
+
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+
+<body class="admin-home">
+
+<header class="admin-topbar">
+&#x20;   <div class="admin-brand">
+&#x20;       <img class="admin-brand-logo" src="{{ url_for('static',filename='nica-logo.webp') }}" alt="NICA logo">
+&#x20;       <div>
+&#x20;           <strong>NEPAL INSTITUTE OF CULINARY ARTS</strong>
+&#x20;           <span>Attendance Administration</span>
+&#x20;       </div>
+&#x20;   </div>
+&#x20;   <div class="admin-top-actions">
+&#x20;       <a href="{{ url_for('dashboard') }}">Admin Dashboard</a>
+&#x20;       <a href="{{ url_for('admin_logout') }}">Log out</a>
+&#x20;   </div>
+</header>
+
+<main class="admin-shell">
+
+<section class="admin-welcome">
+&#x20;   <div>
+&#x20;       <p class="admin-eyebrow">REPORTING</p>
+&#x20;       <h1>Attendance Reports</h1>
+&#x20;       <p>View daily, monthly and yearly attendance by course and batch.</p>
+&#x20;   </div>
+</section>
+
+<nav class="report-tabs">
+&#x20;   <a class="{{ 'active' if kind=='daily' else '' }}" href="{{ url_for('attendance_reports',type='daily') }}">Daily</a>
+&#x20;   <a class="{{ 'active' if kind=='monthly' else '' }}" href="{{ url_for('attendance_reports',type='monthly') }}">Monthly</a>
+&#x20;   <a class="{{ 'active' if kind=='yearly' else '' }}" href="{{ url_for('attendance_reports',type='yearly') }}">Yearly</a>
+</nav>
+
+<section class="report-panel">
+
+<form method="get" class="report-filters">
+&#x20;   <input type="hidden" name="type" value="{{ kind }}">
+
+<label>Course
+    <select name="course_id" id="course-select">
+        <option value="">All courses</option>
+        {% for c in courses %}
+        <option value="{{ c.id }}" {{ 'selected' if course_id|string==c.id|string else '' }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+</label>
+
+<label>Batch
+    <select name="batch_id" id="batch-select">
+        <option value="">All batches</option>
+        {% for b in batches %}
+        <option value="{{ b.id }}" data-course="{{ b.course_id }}" {{ 'selected' if batch_id|string==b.id|string else '' }}>{{ b.name }}</option>
+        {% endfor %}
+    </select>
+</label>
+
+{% if kind=='daily' %}
+<label>Date
+    <input type="date" name="day" value="{{ day_value }}">
+</label>
+{% elif kind=='monthly' %}
+<label>Month
+    <input type="month" name="month" value="{{ month_value }}">
+</label>
+{% else %}
+<label>Year
+    <input type="number" name="year" min="2000" max="2100" value="{{ year_value }}">
+</label>
+{% endif %}
+
+<button type="submit">View Report</button>
+
+
+</form>
+
+<div class="report-title">
+&#x20;   <div>
+&#x20;       <h2>{{ {'daily':'Daily','monthly':'Monthly','yearly':'Yearly'}[kind] }} Attendance</h2>
+&#x20;       <p>{{ records|length }} active students · Course and batch filters applied</p>
+&#x20;   </div>
+&#x20;   <a class="report-export" href="{{ url_for('export_report',type=kind,course_id=course_id,batch_id=batch_id,day=day_value,month=month_value,year=year_value) }}">⇩ Export to Excel</a>
+</div>
+
+{% if kind=='daily' %}
+
+<div class="report-stats">
+&#x20;   {% for code,label in [('P','Present'),('L','Late'),('A','Absent'),('E','Excused'),('S','Sick')] %}
+&#x20;   <div>
+&#x20;       <small>{{ label }}</small>
+&#x20;       <strong>{{ daily_summary[code] }}</strong>
+&#x20;   </div>
+&#x20;   {% endfor %}
+</div>
+{% endif %}
+
+<div class="table-wrap">
+
+{% if kind=='monthly' %}
+
+<table class="report-table monthly-register">
+<thead>
+<tr>
+&#x20;   <th colspan="3">Class day?</th>
+&#x20;   {% for d in month_days %}
+&#x20;   <th class="{{ 'no-class' if not d.is_class_day else '' }}">{{ '1' if d.is_class_day else '0' }}</th>
+&#x20;   {% endfor %}
+&#x20;   <th colspan="8">Monthly Summary</th>
+</tr>
+
+<tr>
+&#x20;   <th colspan="3">Weekday</th>
+&#x20;   {% for d in month_days %}
+&#x20;   <th class="{{ 'no-class' if not d.is_class_day else '' }}">{{ d.date.strftime('%a') }}</th>
+&#x20;   {% endfor %}
+&#x20;   <th colspan="8">{{ month_value }}</th>
+</tr>
+
+<tr>
+&#x20;   <th>No.</th>
+&#x20;   <th>Student ID</th>
+&#x20;   <th>Student Name</th>
+&#x20;   {% for d in month_days %}
+&#x20;   <th class="{{ 'no-class' if not d.is_class_day else '' }}">{{ d.number }}</th>
+&#x20;   {% endfor %}
+&#x20;   <th>Present</th>
+&#x20;   <th>Late</th>
+&#x20;   <th>Absent</th>
+&#x20;   <th>Excused</th>
+&#x20;   <th>Sick</th>
+&#x20;   <th>Days recorded</th>
+&#x20;   <th>Days attended</th>
+&#x20;   <th>Attendance %</th>
+</tr>
+</thead>
+
+<tbody>
+{% for r in records %}
+<tr>
+&#x20;   <td>{{ loop.index }}</td>
+&#x20;   <td>{{ r.student.student_code }}</td>
+&#x20;   <td class="student-name-cell">{{ r.student.name }}</td>
+
+
+{% for d in month_days %}
+<td class="day-cell {{ 'no-class' if not d.is_class_day else '' }}">
+    <span class="status-pill status-{{ r.day_statuses[d.date.isoformat()]|lower if r.day_statuses[d.date.isoformat()] else 'none' }}">
+        {{ r.day_statuses[d.date.isoformat()] or '—' }}
+    </span>
+</td>
+{% endfor %}
+
+<td>{{ r.counts.P }}</td>
+<td>{{ r.counts.L }}</td>
+<td>{{ r.counts.A }}</td>
+<td>{{ r.counts.E }}</td>
+<td>{{ r.counts.S }}</td>
+<td>{{ r.recorded }}</td>
+<td>{{ r.attended }}</td>
+<td>{{ '%.1f'|format(r.percent) }}%</td>
+
+
+</tr>
+{% else %}
+<tr>
+&#x20;   <td colspan="{{ 11+month_days|length }}" class="empty-row">No active students found for this course and batch.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+{% elif kind=='yearly' %}
+
+<table class="report-table yearly-register">
+<thead>
+<tr>
+&#x20;   <th>No.</th>
+&#x20;   <th>Student ID</th>
+&#x20;   <th>Student Name</th>
+
+
+{% for m in year_months %}
+<th>{{ m.name }}</th>
+{% endfor %}
+
+<th>Present</th>
+<th>Late</th>
+<th>Absent</th>
+<th>Excused</th>
+<th>Sick</th>
+<th>Days recorded</th>
+<th>Days attended</th>
+<th>Annual %</th>
+
+
+</tr>
+</thead>
+
+<tbody>
+{% for r in records %}
+<tr>
+&#x20;   <td>{{ loop.index }}</td>
+&#x20;   <td>{{ r.student.student_code }}</td>
+&#x20;   <td class="student-name-cell">{{ r.student.name }}</td>
+
+
+{% for m in r.monthly_breakdown %}
+<td>{{ '%.1f'|format(m.percent) }}%</td>
+{% endfor %}
+
+<td>{{ r.counts.P }}</td>
+<td>{{ r.counts.L }}</td>
+<td>{{ r.counts.A }}</td>
+<td>{{ r.counts.E }}</td>
+<td>{{ r.counts.S }}</td>
+<td>{{ r.recorded }}</td>
+<td>{{ r.attended }}</td>
+<td>{{ '%.1f'|format(r.percent) }}%</td>
+
+
+</tr>
+{% else %}
+<tr>
+&#x20;   <td colspan="18" class="empty-row">No active students found for this course and batch.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+{% else %}
+
+<table class="report-table">
+<thead>
+<tr>
+&#x20;   <th>No.</th>
+&#x20;   <th>Student ID</th>
+&#x20;   <th>Student Name</th>
+&#x20;   <th>Course</th>
+&#x20;   <th>Batch</th>
+&#x20;   <th>Status</th>
+</tr>
+</thead>
+
+<tbody>
+{% for r in records %}
+<tr>
+&#x20;   <td>{{ loop.index }}</td>
+&#x20;   <td>{{ r.student.student_code }}</td>
+&#x20;   <td>{{ r.student.name }}</td>
+&#x20;   <td>{{ r.student.course or '—' }}</td>
+&#x20;   <td>{{ r.student.batch or '—' }}</td>
+&#x20;   <td>
+&#x20;       <span class="status-pill status-{{ r.status|lower if r.status else 'none' }}">
+&#x20;           {{ r.status or '—' }}
+&#x20;       </span>
+&#x20;   </td>
+</tr>
+{% else %}
+<tr>
+&#x20;   <td colspan="6" class="empty-row">No active students found for this course and batch.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+{% endif %}
+
+{% if kind=='monthly' %}
+
+<p class="report-note">
+&#x20;   The register automatically adjusts to the selected month: 28, 29, 30 or 31 dates. Grey columns indicate Saturdays and registered holidays. Attendance % = (Present + Late) ÷ (Present + Late + Absent) × 100. The Excel export uses the same date range and column order.
+</p>
+{% elif kind=='yearly' %}
+<p class="report-note">
+&#x20;   The Excel export contains 12 separate monthly attendance register worksheets, each using the same layout as the Monthly Excel report.
+</p>
+{% endif %}
+
+</div>
+</section>
+</main>
+
+<script>
+const course = document.getElementById('course-select');
+const batch = document.getElementById('batch-select');
+
+function filterBatches() {
+&#x20;   const selected = course.value;
+
+&#x20;   for (const opt of batch.options) {
+&#x20;       if (!opt.value) {
+&#x20;           opt.hidden = false;
+&#x20;           continue;
+&#x20;       }
+
+&#x20;       const show = !selected || opt.dataset.course === selected;
+&#x20;       opt.hidden = !show;
+
+&#x20;       if (!show && opt.selected) {
+&#x20;           batch.value = '';
+&#x20;       }
+&#x20;   }
+}
+
+course.addEventListener('change', filterBatches);
+filterBatches();
+</script>
+
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

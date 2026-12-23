@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Protection</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Database Protection</b><nav><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header><main><h1>Database Backup & Recovery</h1>{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}<section class="card"><h2>Create Backup</h2><p>A daily automatic backup is created when the website starts for the first time each day. You can also create one manually.</p><form method="post"><input type="hidden" name="action" value="create"><button>Create Backup Now</button></form></section><section class="card"><h2>Restore a Backup</h2><p><b>Warning:</b> Restoring replaces the current database. The website first creates a backup of the current database.</p><form method="post" enctype="multipart/form-data" onsubmit="return confirm('Restore this database? Current data will be replaced by the selected backup. A safety backup will be created first.')"><input type="hidden" name="action" value="restore"><label>Select .db backup<input type="file" name="backup_file" accept=".db" required></label><button class="danger-button">Restore Database</button></form></section><section class="card"><h2>Available Backups</h2><div class="table-wrap"><table><tr><th>File</th><th>Size (KB)</th><th>Created</th><th>Download</th></tr>{% for f in files %}<tr><td>{{f.name}}</td><td>{{f.size}}</td><td>{{f.modified}}</td><td><a class="button-link" href="{{url_for('download_backup',name=f.name)}}">Download</a></td></tr>{% else %}<tr><td colspan="4">No backups found yet.</td></tr>{% endfor %}</table></div></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

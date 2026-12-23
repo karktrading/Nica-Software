@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Student</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="student-management student-edit-page"><header><b>NEPAL INSTITUTE OF CULINARY ARTS</b><nav><a href="{{url_for('students')}}">Student Management</a><a href="{{url_for('dashboard')}}">Admin Dashboard</a></nav></header><main><h1>Edit Student</h1>{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}<section class="card"><form method="post"><label>Student ID<input name="student_code" value="{{student.student_code}}" required></label><label>Student name<input name="name" value="{{student.name}}" required></label><label>New PIN (leave blank to keep current PIN)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password" placeholder="Enter exactly 4 digits"></label><label>Course<select name="course_id"><option value="">Unassigned</option>{% for c in courses %}<option value="{{c.id}}" {% if student.course_id==c.id %}selected{% endif %}>{{c.name}}</option>{% endfor %}</select></label><label>Batch<select name="batch_id"><option value="">Unassigned</option>{% for b in batches %}<option value="{{b.id}}" {% if student.batch_id==b.id %}selected{% endif %}>{{b.name}}</option>{% endfor %}</select></label><button type="submit">Save Changes</button> <a class="button-link" href="{{url_for('students')}}">Cancel</a></form></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

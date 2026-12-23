@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Attendance</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Attendance Management</b><nav><a href="{{url_for('manual_attendance')}}">Back</a><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header><main><h1>Edit Attendance</h1><section class="card"><p><b>{{row.student_code}} — {{row.name}}</b></p><form method="post" class="form-grid"><label>Attendance date<input type="date" name="day" value="{{row.day}}" required></label><label>Status<select name="status">{% for v,label in [('P','Present'),('L','Late'),('A','Absent'),('E','Excused'),('S','Sick')] %}<option value="{{v}}" {% if row.status==v %}selected{% endif %}>{{label}} ({{v}})</option>{% endfor %}</select></label><button>Save Changes</button></form></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

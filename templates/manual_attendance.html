@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual Attendance | NICA</title>
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+
+<body class="admin-page">
+
+<header>
+  <b>NICA · Attendance Management</b>
+  <nav>
+    <a href="{{url_for('dashboard')}}">Dashboard</a>
+    <a href="{{url_for('attendance_reports')}}">Reports</a>
+    <a href="{{url_for('admin_logout')}}">Logout</a>
+  </nav>
+</header>
+
+<main>
+
+<h1>Manual Attendance</h1>
+<p>Add attendance for a past date or correct an existing record.</p>
+
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% for cat,msg in messages %}
+<div class="flash {{cat}}">{{msg}}</div>
+{% endfor %}
+{% endwith %}
+
+
+<section class="card">
+
+<h2>Add Attendance</h2>
+
+<form method="post" class="form-grid">
+
+<label>Filter by Course
+<select id="courseFilter">
+<option value="">All Courses</option>
+</select>
+</label>
+
+<label>Filter by Batch
+<select id="batchFilter">
+<option value="">All Batches</option>
+</select>
+</label>
+
+<label>Search Student
+<input type="search"
+       id="studentSearch"
+       placeholder="Search name or Student ID">
+</label>
+
+<label>Select Student
+<select name="student_id" id="studentSelect" required>
+<option value="">Select student</option>
+
+{% for s in students %}
+<option
+value="{{s.id}}"
+data-name="{{s.name|lower}}"
+data-code="{{s.student_code|lower}}"
+data-course="{{s.course or 'No course'}}"
+data-batch="{{s.batch or 'No batch'}}">
+
+{{s.student_code}} · {{s.name}} — {{s.course or 'No course'}} / {{s.batch or 'No batch'}}
+
+</option>
+{% endfor %}
+
+</select>
+</label>
+
+<label>Date
+<input type="date"
+       name="day"
+       max="2099-12-31"
+       value="{{today}}"
+       required>
+</label>
+
+<label>Status
+<select name="status" required>
+<option value="P">Present (P)</option>
+<option value="L">Late (L)</option>
+<option value="A">Absent (A)</option>
+<option value="E">Excused (E)</option>
+<option value="S">Sick (S)</option>
+</select>
+</label>
+
+<button type="submit">Add Record</button>
+
+</form>
+
+<p class="muted">
+Student check-in remains automatic and uses the current Nepal date/time.
+This page is for admin corrections and historical entries.
+</p>
+
+</section>
+
+
+<section class="card">
+
+<h2>Recent Attendance Records</h2>
+
+<div class="table-wrap">
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Student ID</th>
+<th>Student</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for r in rows %}
+<tr>
+<td>{{r.day}}</td>
+<td>{{r.student_code}}</td>
+<td>{{r.name}}</td>
+<td>{{r.status}}</td>
+<td>
+<a class="button-link"
+href="{{url_for('edit_attendance',record_id=r.id)}}">
+Edit date/status
+</a>
+</td>
+</tr>
+
+{% else %}
+<tr>
+<td colspan="5">No records yet.</td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+
+</section>
+
+<p>
+<a href="{{url_for('attendance_history')}}">
+View attendance correction history →
+</a>
+</p>
+
+</main>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+
+const courseFilter = document.getElementById("courseFilter");
+const batchFilter = document.getElementById("batchFilter");
+const searchInput = document.getElementById("studentSearch");
+const studentSelect = document.getElementById("studentSelect");
+
+const originalOptions = Array.from(studentSelect.options).slice(1);
+
+const courses = [...new Set(
+  originalOptions.map(o => o.dataset.course)
+)].sort();
+
+const batches = [...new Set(
+  originalOptions.map(o => o.dataset.batch)
+)].sort();
+
+courses.forEach(course => {
+  const option = document.createElement("option");
+  option.value = course;
+  option.textContent = course;
+  courseFilter.appendChild(option);
+});
+
+batches.forEach(batch => {
+  const option = document.createElement("option");
+  option.value = batch;
+  option.textContent = batch;
+  batchFilter.appendChild(option);
+});
+
+
+function filterStudents() {
+
+  const course = courseFilter.value;
+  const batch = batchFilter.value;
+  const search = searchInput.value.trim().toLowerCase();
+
+  const selectedValue = studentSelect.value;
+
+  studentSelect.innerHTML = "";
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select student";
+  studentSelect.appendChild(placeholder);
+
+  let count = 0;
+
+  originalOptions.forEach(option => {
+
+    const matchesCourse =
+      !course || option.dataset.course === course;
+
+    const matchesBatch =
+      !batch || option.dataset.batch === batch;
+
+    const matchesSearch =
+      !search ||
+      option.dataset.name.includes(search) ||
+      option.dataset.code.includes(search);
+
+    if (matchesCourse && matchesBatch && matchesSearch) {
+
+      studentSelect.appendChild(option.cloneNode(true));
+      count++;
+
+    }
+
+  });
+
+  if (count === 0) {
+    placeholder.textContent = "No matching students found";
+  }
+
+  if (Array.from(studentSelect.options).some(o => o.value === selectedValue)) {
+    studentSelect.value = selectedValue;
+  }
+
+}
+
+courseFilter.addEventListener("change", filterStudents);
+batchFilter.addEventListener("change", filterStudents);
+searchInput.addEventListener("input", filterStudents);
+
+});
+
+</script>
+
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

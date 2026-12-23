@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}}</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Administration</b><nav><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header><main><h1>{{title}}</h1><section class="card"><form method="post"><label>Name<input name="name" value="{{item.name}}" required></label>{% if courses is defined %}<label>Course<select name="course_id">{% for c in courses %}<option value="{{c.id}}" {% if c.id==item.course_id %}selected{% endif %}>{{c.name}}</option>{% endfor %}</select></label><label>Course Start Date<input type="date" name="start_date" value="{{item.start_date or ''}}"></label><label>Expected End Date<input type="date" name="end_date" value="{{item.end_date or ''}}"></label>{% endif %}<button>Save Changes</button><a href="{{back}}">Cancel</a></form></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Bulk Upload | NICA</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Review Bulk Upload</b><nav><a href="{{url_for('students')}}">Students</a><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header><main><h1>Review Certificate Matches</h1><p>Only files matched to exactly one Student ID can be selected for saving. Unmatched or ambiguous files are not uploaded.</p>{% for e in errors %}<div class="flash error">{{e}}</div>{% endfor %}<section class="card"><form method="post"><input type="hidden" name="confirm" value="1"><div class="table-wrap"><table><tr><th>Save</th><th>Filename</th><th>Student match</th><th>Status</th></tr>{% for item in items %}<tr><td>{% if item.matches|length == 1 %}<input type="checkbox" name="selected" value="{{item.path}}" checked>{% else %}—{% endif %}</td><td>{{item.name}}</td><td>{% if item.matches|length == 1 %}{{item.matches[0].name}} ({{item.matches[0].code}}){% elif item.matches|length > 1 %}{% for m in item.matches %}{{m.name}} ({{m.code}}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}No matching Student ID{% endif %}</td><td>{% if item.matches|length == 1 %}<span>Matched</span>{% elif item.matches|length > 1 %}<span>Ambiguous</span>{% else %}<span>Unmatched</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4">No supported files found.</td></tr>{% endfor %}</table></div><p><button type="submit">Confirm &amp; Save Selected Files</button> <a class="button-link" href="{{url_for('bulk_document_upload')}}">Cancel / Start Again</a></p></form></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

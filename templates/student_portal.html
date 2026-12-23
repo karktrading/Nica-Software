@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Student Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ <style>
+/* Single-month bilingual Nepali attendance calendar */
+.attendance-calendar{overflow:hidden;background:#fff;padding:clamp(12px,2vw,22px);border:1px solid #e7ddf4;border-radius:16px;box-shadow:0 5px 20px rgba(83,59,111,.07)}
+.calendar-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:13px 15px;background:#244b83;border-radius:11px;color:#fff}
+.calendar-header h2{margin:0 0 5px;color:#fff;font-size:clamp(17px,2vw,21px)}
+.calendar-header h3{margin:0;color:#fff;font-size:clamp(15px,1.8vw,19px);font-weight:750}
+.calendar-bs-month{display:block;margin-top:4px;color:#ffdf9b;font-size:14px;font-weight:800}
+.calendar-nav{display:flex;gap:8px;flex-wrap:wrap}.calendar-nav a{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;background:#fff;color:#244b83;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800}
+.calendar-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:0 0 13px;padding:10px 12px;background:#f7f3fb;border:1px solid #eee6f5;border-radius:10px;color:#62566d;font-size:11px}
+.calendar-legend span{display:inline-flex;align-items:center;gap:5px}.calendar-legend b{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:5px;background:#e9e0f2;color:#60467c;font-size:10px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;min-width:0}
+.calendar-weekday{text-align:center;padding:8px 2px;color:#ffffff!important;font-size:11px;font-weight:800;background:#28538d;border-radius:5px;line-height:1.35;text-shadow:0 1px 1px rgba(0,0,0,.22)}.calendar-weekday .weekday-ne{display:block;color:#fff7e8!important;font-size:10px;font-weight:800;opacity:1!important;text-shadow:0 1px 1px rgba(0,0,0,.22)}
+.calendar-weekday.saturday{background:#bd3434;color:#ffffff!important}.calendar-weekday.saturday .weekday-ne{color:#fff7e8!important}
+.calendar-day{box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-width:0;min-height:clamp(76px,9vw,105px);padding:6px;border:1px solid #e4dced;border-radius:5px;background:#fff;text-align:left;color:#403449;cursor:pointer}
+.calendar-day:hover:not(:disabled){background:#faf6ff;border-color:#bca8d0}.calendar-day:disabled{cursor:default}.calendar-day.empty{min-height:clamp(76px,9vw,105px);background:#faf9fc;border-color:#f0edf3;pointer-events:none}
+.calendar-day.today{border:2px solid #7451a3;background:#f6efff;padding:5px}.calendar-day.saturday-holiday{background:#fff7f7;border-color:#efd2d2}
+.day-topline{display:flex;justify-content:space-between;align-items:flex-start;gap:3px}.day-number{font-size:10px;color:#777;font-weight:700}.day-bs-number{font-size:clamp(20px,2.7vw,29px);line-height:1.05;font-weight:850;color:#252c3c}.calendar-day.saturday-holiday .day-bs-number{color:#b52d35}
+.calendar-day .day-status{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-width:21px;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:850;line-height:1.2}.calendar-day.status-P .day-status{background:#dcfce7;color:#166534}.calendar-day.status-L .day-status{background:#fef3c7;color:#92400e}.calendar-day.status-A .day-status{background:#fee2e2;color:#991b1b}.calendar-day.status-E .day-status{background:#dbeafe;color:#1e40af}.calendar-day.status-S .day-status{background:#ede9fe;color:#5b21b6}
+.calendar-day.has-holiday{background:#f4efff;border-color:#d9c9ef}.holiday-label{display:-webkit-box;max-width:100%;margin-top:auto;padding:2px 3px;color:#77539a;font-size:7px;font-weight:650;line-height:1.15;overflow-wrap:anywhere;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.calendar-detail{margin-top:13px;padding:12px;border:1px solid #e9e2ef;border-left:4px solid #8064a2;border-radius:9px;background:#faf7fd;color:#554762;font-size:12px;line-height:1.5}
+@media(max-width:600px){.attendance-calendar{padding:9px}.calendar-header{padding:11px;align-items:flex-start}.calendar-nav{width:100%}.calendar-nav a{flex:1}.calendar-grid{gap:2px}.calendar-weekday{font-size:9px;padding:6px 0}.calendar-weekday .weekday-ne{font-size:8px}.calendar-day,.calendar-day.empty{min-height:65px;padding:4px;border-radius:4px}.calendar-day.today{padding:3px}.day-bs-number{font-size:19px}.day-number{font-size:9px}.calendar-day .day-status{font-size:9px;padding:2px 4px}.holiday-label{font-size:6px;padding:1px 2px}.calendar-legend{font-size:10px;gap:5px 8px;padding:8px}}
+
+.concern-submit-form{display:grid;gap:9px;margin:16px 0 24px}.concern-submit-form input,.concern-submit-form select,.concern-submit-form textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.concern-submit-form button{justify-self:start;border:0;border-radius:9px;padding:11px 18px;background:#173b59;color:white;font-weight:700;cursor:pointer}.student-concern-item{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff}.student-concern-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.concern-status{font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;background:#e0e7ff;color:#3730a3}.concern-message{white-space:pre-wrap}.institute-response{background:#ecfdf5;border-left:4px solid #059669;padding:10px 13px;border-radius:8px}.institute-response p{white-space:pre-wrap;margin-bottom:0}.response-pending{color:#64748b;font-size:13px}.flash-message{padding:10px 13px;border-radius:8px}.flash-message.success{background:#dcfce7;color:#166534}.flash-message.error{background:#fee2e2;color:#991b1b}
+.calendar-zoom-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin:0 0 10px;color:#62566d;font-size:11px}.calendar-zoom-controls button{min-width:34px;height:32px;padding:4px 9px;border:1px solid #d9cde5;border-radius:7px;background:#f7f3fb;color:#4d3a64;font-size:16px;font-weight:800;cursor:pointer}.calendar-zoom-controls button:hover{background:#ebe2f5}.calendar-zoom-controls #calendar-zoom-reset{font-size:11px}.calendar-zoom-area{width:100%;transform-origin:top left}.calendar-zoom-area .calendar-grid{margin-bottom:0}
+@media(max-width:600px){.calendar-zoom-controls{justify-content:center;flex-wrap:wrap}.calendar-zoom-controls button{min-width:38px;height:36px}}
+</style>
+<script>
+(function(){
+  function initCalendarZoom(){
+    const area=document.getElementById('calendar-zoom-area');
+    const out=document.getElementById('calendar-zoom-out');
+    const inc=document.getElementById('calendar-zoom-in');
+    const reset=document.getElementById('calendar-zoom-reset');
+    const label=document.getElementById('calendar-zoom-level');
+    if(!area||!out||!inc||!reset||!label||area.dataset.zoomReady==='1')return;
+    area.dataset.zoomReady='1';
+    let scale=1;
+    function apply(){
+      area.style.transform='scale('+scale+')';
+      area.style.width=(100/scale)+'%';
+      area.style.marginBottom=(area.scrollHeight*(scale-1))+'px';
+      label.textContent=Math.round(scale*100)+'%';
+      out.disabled=scale<=0.7; inc.disabled=scale>=1.3;
+    }
+    out.addEventListener('click',()=>{scale=Math.max(.7,Math.round((scale-.1)*10)/10);apply()});
+    inc.addEventListener('click',()=>{scale=Math.min(1.3,Math.round((scale+.1)*10)/10);apply()});
+    reset.addEventListener('click',()=>{scale=1;apply()});
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCalendarZoom);
+  else initCalendarZoom();
+})();
+</script>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+<style id="nica-connect-portal-refinement">
+.nica-connect-portal-card{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-top:18px!important;padding:16px 18px!important;border:1px solid #e9e3ef!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 14px rgba(55,39,70,.045)!important}
+.nica-connect-portal-card h2{font-size:17px!important;color:#51425f!important}
+.nica-connect-portal-card p{font-size:12px!important;line-height:1.5!important;color:#817b88!important;max-width:540px}
+.nica-connect-portal-card a.button{font-size:12px!important;padding:9px 13px!important;border-radius:8px!important;background:#8064a2!important;box-shadow:none!important;white-space:nowrap}
+@media(max-width:600px){.nica-connect-portal-card{align-items:flex-start!important;padding:14px!important}.nica-connect-portal-card>div{width:100%}.nica-connect-portal-card a.button{display:inline-block!important}}
+</style>
+
+<style id="student-portal-checkin-style">
+.student-portal-checkin{border:1px solid #e6dced;background:linear-gradient(135deg,#fff 0%,#f8f3fc 100%)}
+.student-checkin-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.student-checkin-heading h2{margin:2px 0 6px;color:#5b4774}
+.student-checkin-heading p{margin:0;line-height:1.5}
+.checkin-network-good{color:#23734b;font-size:13px}
+.checkin-network-blocked{color:#8a5a24;font-size:13px;max-width:560px}
+.student-checkin-button{border:0;border-radius:10px;padding:13px 25px;background:#8064a2;color:#fff;font-size:15px;font-weight:700;cursor:pointer;min-width:145px}
+.student-checkin-button:hover:not(:disabled){background:#6f548f}
+.student-checkin-button:disabled{background:#c9c0d2;color:#fff;cursor:not-allowed;opacity:.85}
+@media(max-width:600px){.student-checkin-heading{align-items:stretch}.student-checkin-heading form,.student-checkin-button{width:100%}}
+</style>
+
+
+<style id="nica-calendar-mobile-overlap-fix">
+/* Keep every date inside its own seven-column cell on narrow phones. */
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));width:100%;max-width:100%;}
+.calendar-day,.calendar-day.empty{min-width:0;overflow:hidden;box-sizing:border-box;}
+.day-topline{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;}
+.day-bs-number{display:block;max-width:100%;font-size:clamp(16px,2.7vw,25px);line-height:1.05;white-space:nowrap;}
+.day-number{display:block;font-size:9px;line-height:1.1;white-space:nowrap;}
+.holiday-label{font-size:7px;line-height:1.1;overflow-wrap:anywhere;}
+@media(max-width:600px){
+  .calendar-grid{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .calendar-weekday{min-width:0;padding:5px 0;font-size:8px;line-height:1.15;overflow:hidden;}
+  .calendar-weekday .weekday-ne{font-size:7px;line-height:1.1;white-space:nowrap;}
+  .calendar-day,.calendar-day.empty{min-width:0;min-height:57px;height:57px;padding:3px 2px;gap:2px;overflow:hidden;border-radius:4px;}
+  .calendar-day.today{padding:2px 1px;}
+  .day-topline{gap:2px;align-items:center;}
+  .day-bs-number{font-size:clamp(12px,4vw,16px);line-height:1.05;letter-spacing:-.4px;white-space:nowrap;}
+  .day-number{font-size:7px;line-height:1;white-space:nowrap;}
+  .calendar-day .day-status{align-self:center;min-width:0;padding:1px 3px;font-size:7px;line-height:1.1;border-radius:4px;}
+  /* Keep holiday names visible, compact and wrapped inside each mobile date cell. */
+  .calendar-day,.calendar-day.empty{min-height:72px;height:72px;}
+  .holiday-label{display:-webkit-box!important;max-width:100%;font-size:6px;line-height:1.12;padding:1px 0;margin-top:auto;white-space:normal;overflow-wrap:anywhere;word-break:break-word;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;}
+  .calendar-day.has-holiday{padding-bottom:3px;}
+  .calendar-day.has-holiday:after{display:none;}
+  .calendar-zoom-area{width:100%;transform-origin:top left;}
+}
+</style>
+
+<style id="nica-calendar-final-mobile-layout-fix">
+/* Final mobile calendar sizing: force seven equal columns and prevent intrinsic
+   content (especially Saturday holiday names) from widening the last column. */
+.attendance-calendar,
+.attendance-calendar *,
+.calendar-zoom-area,
+.calendar-grid,
+.calendar-grid > * {
+  box-sizing: border-box;
+}
+.attendance-calendar,
+.calendar-zoom-area,
+.calendar-grid {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.calendar-zoom-area { transform-origin: top left; }
+.calendar-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  grid-auto-flow: row !important;
+  width: 100% !important;
+  gap: 3px;
+}
+.calendar-grid > .calendar-weekday,
+.calendar-grid > .calendar-day,
+.calendar-grid > .calendar-day.empty {
+  grid-column: span 1 !important;
+  justify-self: stretch !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.calendar-weekday {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.calendar-day,
+.calendar-day.empty {
+  overflow: hidden;
+}
+.day-topline,
+.day-number,
+.day-bs-number,
+.holiday-label {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.holiday-label {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+@media (max-width: 600px) {
+  .attendance-calendar { padding: 8px !important; min-width: 0 !important; }
+  .calendar-zoom-area { max-width: 100% !important; }
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+  .calendar-grid > .calendar-weekday {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+  .calendar-grid > .calendar-weekday .weekday-ne {
+    font-size: 7px !important;
+  }
+  .calendar-grid > .calendar-day,
+  .calendar-grid > .calendar-day.empty {
+    min-height: 72px !important;
+    height: 72px !important;
+    padding: 3px 1px !important;
+  }
+  .calendar-grid > .calendar-day.today { padding: 2px 0 !important; }
+  .calendar-grid .day-bs-number { font-size: clamp(12px, 3.7vw, 16px) !important; }
+  .calendar-grid .day-number { font-size: 7px !important; }
+  .calendar-grid .holiday-label {
+    display: -webkit-box !important;
+    font-size: 6px !important;
+    line-height: 1.12 !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    overflow: hidden !important;
+  }
+}
+</style>
+
+</head>
+<body class="portal-page">
+<header>
+  <b>NEPAL INSTITUTE OF CULINARY ARTS · STUDENT PORTAL</b>
+  <nav><a href="{{ url_for('student_logout') }}">Log out</a></nav>
+</header>
+<main>
+  <div class="portal-watermark">NICA · {{ student.student_code }} · PERSONAL COPY</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <p class="flash-message {{ category }}" role="alert" style="margin:12px 0;padding:13px 16px;border-radius:10px;font-weight:700;">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+
+  <section class="card portal-profile">
+    {% if student.photo %}<img class="profile-photo" src="{{ url_for('student_photo') }}" alt="My photo">{% endif %}
+    <div>
+      <p class="eyebrow">MY STUDENT PROFILE</p>
+      <h1>{{ student.name }}</h1>
+      <p><b>Student ID:</b> {{ student.student_code }} · <b>Course:</b> {{ student.course or 'Not assigned' }} · <b>Batch:</b> {{ student.batch or 'Not assigned' }}</p>
+      <p><b>Status:</b> {{ student.student_status or 'Active' }} · <b>Admission:</b> {{ student.admission_date or '—' }}</p>
+    </div>
+  </section>
+
+  <section class="card course-dates-card">
+    <h2>My Course Schedule</h2>
+    <p><b>Course Start Date:</b> {{ course_start_date or 'Not set' }}</p>
+    <p><b>Expected End Date:</b> {{ course_end_date or 'Not set' }}</p>
+    <p><b>Course Status:</b> <strong>{{ course_running_status or 'Dates not set' }}</strong></p>
+  </section>
+
+  {% if attendance_access %}
+  <section class="card student-portal-checkin">
+    <div class="student-checkin-heading">
+      <div>
+        <p class="eyebrow">DAILY ATTENDANCE</p>
+        <h2>Attendance Check-In</h2>
+        {% if attendance_checkin_network_ok %}
+          <p class="checkin-network-good">Connected to an approved NICA network. You can check in below.</p>
+        {% else %}
+          <p class="checkin-network-blocked">You can use the Student Portal from anywhere, but check-in works only on NICA's approved college Wi-Fi/network.</p>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('student_portal_check_in') }}">
+        <button type="submit" class="student-checkin-button" {% if not attendance_checkin_network_ok %}disabled{% endif %}>Check In</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="portal-stats">
+    <div><small>Attendance percentage (last 120 records)</small><strong>{{ percent }}%</strong></div>
+    <div><small>Attendance records (last 120)</small><strong>{{ attendance|length }}</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Attendance Summary</h2>
+    <div class="portal-attendance-summary">
+      <span>Present <b>{{ status_counts.P }}</b></span>
+      <span>Late <b>{{ status_counts.L }}</b></span>
+      <span>Absent <b>{{ status_counts.A }}</b></span>
+      <span>Excused <b>{{ status_counts.E }}</b></span>
+      <span>Sick <b>{{ status_counts.S }}</b></span>
+    </div>
+  </section>
+
+  <section class="card attendance-calendar">
+    <div class="calendar-header">
+      <div>
+        <h2>My Attendance Calendar · मेरो हाजिरी पात्रो</h2>
+        <h3>{{ calendar_month_label }}</h3>
+        {% if calendar_bs_month_label %}<span class="calendar-bs-month">{{ calendar_bs_month_label }} · वि.सं.</span>{% endif %}
+      </div>
+      <div class="calendar-nav">
+        <a href="{{ url_for('student_portal', month=previous_month) }}" aria-label="Previous month">← Previous</a>
+        <a href="{{ url_for('student_portal', month=next_month) }}" aria-label="Next month">Next →</a>
+      </div>
+    </div>
+
+    <div class="calendar-zoom-controls" aria-label="Calendar zoom controls">
+      <span>Calendar size</span>
+      <button type="button" id="calendar-zoom-out" aria-label="Zoom out">−</button>
+      <strong id="calendar-zoom-level">100%</strong>
+      <button type="button" id="calendar-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="calendar-zoom-reset">Reset</button>
+    </div>
+
+    <div class="calendar-legend" aria-label="Attendance status legend">
+      <span><b>P</b> Present</span>
+      <span><b>L</b> Late</span>
+      <span><b>A</b> Absent</span>
+      <span><b>E</b> Excused</span>
+      <span><b>S</b> Sick</span>
+      <span><b>◇</b> Holiday</span>
+    </div>
+
+  <div class="calendar-zoom-area" id="calendar-zoom-area"><div class="calendar-grid">
+  {% for weekday in calendar_weekdays %}
+    <div class="calendar-weekday{% if loop.index == 7 %} saturday{% endif %}">{{ weekday.en }}<span class="weekday-ne">{{ weekday.ne }}</span></div>
+  {% endfor %}
+
+  {% for day in calendar_days %}
+    {% if day %}
+      <button type="button"
+              class="calendar-day{% if day.status %} status-{{ day.status }}{% endif %}{% if day.holiday %} has-holiday{% endif %}{% if day.is_saturday %} saturday-holiday{% endif %}{% if day.is_today %} today{% endif %}"
+              data-date="{{ day.date }}"
+              data-status="{{ day.status }}"
+              data-holiday="{{ day.holiday }}"
+              onclick="showAttendanceDetail(this)">
+        <span class="day-topline"><span class="day-bs-number">{{ day.bs_day or day.number }}</span><span class="day-number">{{ day.number }}</span></span>
+        {% if day.status %}
+          <span class="day-status">{{ day.status }}</span>
+        {% endif %}
+        {% if day.holiday %}
+          <span class="holiday-label">◇ {{ day.holiday }}</span>
+        {% endif %}
+      </button>
+    {% else %}
+      <div class="calendar-day empty"></div>
+    {% endif %}
+  {% endfor %}
+</div></div>
+    <div id="calendar-detail" class="calendar-detail" aria-live="polite">
+      Select a date to view its attendance details.
+    </div>
+  </section>
+
+  {% else %}
+  <section class="card attendance-network-notice">
+    <h2>Attendance Calendar Unavailable</h2>
+    <p>Your student profile, documents and results are available here. To view your attendance summary and calendar, connect to NICA's approved college network.</p>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>My Contact Details</h2>
+    <p>Phone: {{ student.phone or '—' }} · Email: {{ student.email or '—' }}</p>
+    <p>Guardian: {{ student.guardian_name or '—' }} · Contact: {{ student.guardian_phone or '—' }}</p>
+    <p>Emergency contact: {{ student.emergency_phone or '—' }}</p>
+    <p>Address: {{ student.address or '—' }}</p>
+  </section>
+
+  <section class="card">
+    <h2>My Examination Results</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Assessment</th><th>Result</th><th>Date</th><th>Remarks</th></tr>
+        {% for r in results %}
+          <tr><td>{{ r.title }}</td><td>{{ r.result }}</td><td>{{ r.exam_date }}</td><td>{{ r.remarks }}</td></tr>
+        {% else %}
+          <tr><td colspan="4">No results published.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>My Documents &amp; Certificates</h2>
+    <ul>
+      {% for d in docs %}
+        <li><a href="{{ url_for('student_document', doc_id=d.id) }}">{{ d.filename }}</a> — {{ d.category }}</li>
+      {% else %}
+        <li>No documents available.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Internship Details</h2>
+    <p>{{ student.internship_details or 'No internship details available.' }}</p>
+  </section>
+
+  <section class="card" id="assignment-tracker" style="margin-top:22px">
+<h2>Certificate III Assignment Tracker</h2>
+{% if assignment_units %}<p>Tick an assignment when you have completed it. Your progress is saved automatically.</p><div class="table-wrap"><table><thead><tr><th>Unit</th><th>Your Status</th><th>Action</th></tr></thead><tbody>{% for u in assignment_units %}<tr><td>{{u.unit_title}}</td><td>{% if u.reattempt %}<strong>Re-Attempt</strong>{% elif u.completed %}<strong>Completed</strong>{% else %}Pending{% endif %}</td><td><form method="post" action="{{url_for('student_assignment_update',unit_id=u.id)}}"><input type="hidden" name="completed" value="{{ 0 if u.completed else 1 }}"><button type="submit">{{ 'Undo' if u.completed else 'Mark Complete' }}</button></form></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>
+<section class="card nica-connect-portal-card" style="margin-top:22px;border:1px solid #e8e0f0;background:linear-gradient(135deg,#fff 0%,#faf7fd 100%);border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(70,45,90,.05)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div><h2 style="margin:0 0 6px;color:#55416d">NICA Connect</h2><p style="margin:0;color:#77717f;font-size:14px">Message classmates, trainers and NICA staff, and join your batch groups and announcements.</p></div>
+    <a class="button" style="display:inline-block;background:#8062a8;color:#fff;border-radius:9px;padding:10px 16px;text-decoration:none;font-weight:700" href="{{ url_for('messenger_home') }}">Open messages →</a>
+  </div>
+</section>
+<section class="card" id="student-concerns">
+    <h2>Student Concern Box</h2>
+    <p>Share any concern with NICA administration. You can check the response and status below.</p>
+    <form method="post" action="{{ url_for('student_submit_concern') }}" class="concern-submit-form">
+      <label for="concern-category"><b>Concern category</b></label>
+      <select id="concern-category" name="category" required>
+        <option value="">Select a category</option>
+        {% for category in concern_categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+      </select>
+      <label for="concern-subject"><b>Subject</b></label>
+      <input id="concern-subject" name="subject" type="text" maxlength="150" required placeholder="Write a short subject">
+      <label for="concern-message"><b>Your concern</b></label>
+      <textarea id="concern-message" name="message" rows="5" maxlength="5000" required placeholder="Explain your concern here..."></textarea>
+      <button type="submit">Submit Concern</button>
+    </form>
+    <h3>My Submitted Concerns</h3>
+    {% for item in concerns %}
+      <article class="student-concern-item">
+        <div class="student-concern-heading"><b>{{ item.subject }}</b><span class="concern-status">{{ item.status }}</span></div>
+        <p><b>Category:</b> {{ item.category }} · <b>Submitted:</b> {{ item.submitted_at[:16].replace('T',' ') }}</p>
+        <p class="concern-message">{{ item.message }}</p>
+        {% if item.admin_note %}<div class="institute-response"><b>NICA response:</b><p>{{ item.admin_note }}</p></div>{% else %}<p class="response-pending">NICA administration has not replied yet.</p>{% endif %}
+      </article>
+    {% else %}
+      <p>You have not submitted any concerns yet.</p>
+    {% endfor %}
+  </section>
+
+  <p class="privacy-note">This portal is view-only. A visible student-specific watermark is used as a deterrent. Websites cannot fully prevent screenshots or screen recording on all devices.</p>
+</main>
+
+<script>
+function showAttendanceDetail(button) {
+  const date = button.dataset.date;
+  const status = button.dataset.status;
+  const holiday = button.dataset.holiday;
+  const labels = {P: "Present", L: "Late", A: "Absent", E: "Excused", S: "Sick"};
+  const parts = ["<strong>" + date + "</strong>"];
+  parts.push(status ? "Attendance: " + (labels[status] || status) + " (" + status + ")" : "No attendance record for this date.");
+  if (holiday) parts.push("Holiday: " + holiday);
+  document.getElementById("calendar-detail").textContent = parts.join(" · ");
+}
+</script>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

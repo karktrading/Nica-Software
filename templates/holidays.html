@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NICA | Holiday Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#20263a;font-family:Arial,sans-serif}
+.wrap{max-width:1050px;margin:32px auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;color:#243b63}
+.sub{color:#68738a;margin:8px 0 22px}
+.card{background:#fff;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 4px 18px #172b4d12}
+.grid{display:grid;grid-template-columns:1fr 2fr auto;gap:12px;align-items:end}
+label{display:block;font-weight:600;margin-bottom:7px}
+input,textarea{width:100%;padding:11px;border:1px solid #ccd3df;border-radius:8px;font-size:15px;font-family:inherit}
+textarea{resize:vertical;line-height:1.6}
+hr{border:0}
+.range-grid{grid-template-columns:1.4fr 1fr 1fr auto}
+@media(max-width:850px){.range-grid{grid-template-columns:1fr 1fr}}
+button,.btn{border:0;border-radius:8px;padding:11px 16px;background:#315b98;color:white;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.danger{background:#b83d4b}
+.muted{color:#68738a;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #e8ebf1;vertical-align:middle}
+th{color:#52617a;font-size:13px}
+.inline{display:grid;grid-template-columns:150px minmax(140px,1fr) auto;gap:8px;align-items:center}
+.flash{padding:12px 14px;border-radius:8px;background:#eaf5ed;margin:12px 0}
+.error{background:#fdebec}
+.empty{padding:18px;color:#68738a}
+@media(max-width:650px){
+.grid,.inline,.range-grid{grid-template-columns:1fr}
+.grid button,.inline button{width:100%}
+table,tbody,tr,td{display:block}
+thead{display:none}
+tr{padding:12px 0;border-bottom:1px solid #e8ebf1}
+td{border:0;padding:5px 0}
+}
+</style>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Holiday Management</h1>
+      <div class="sub">Add and manage NICA local and institute holidays.</div>
+    </div>
+    <a class="btn" href="{{ url_for('dashboard') }}">← Admin Dashboard</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ 'error' if category == 'error' else '' }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <section class="card">
+    <h2>Add New Holiday</h2>
+    <form method="post" class="grid">
+      <div>
+        <label for="day">Holiday date</label>
+        <input id="day" name="day" type="date" required>
+      </div>
+      <div>
+        <label for="title">Holiday name</label>
+        <input id="title" name="title" maxlength="120" placeholder="e.g. Local Jatra Holiday" required>
+      </div>
+      <button type="submit" name="action" value="add">+ Add Holiday</button>
+    </form>
+    <p class="muted">Holidays added here apply to all batches. Students cannot mark attendance on a registered holiday.</p>
+  </section>
+
+  <section class="card">
+    <h2>Bulk Add Holidays</h2>
+    <p class="muted">Add several separate dates with one holiday name. Enter one date per line in YYYY-MM-DD format.</p>
+    <form method="post" class="bulk-form">
+      <input type="hidden" name="action" value="bulk">
+      <div style="margin-bottom:12px">
+        <label for="bulk-title">Holiday name</label>
+        <input id="bulk-title" name="title" maxlength="120" placeholder="e.g. Dashain Holiday" required>
+      </div>
+      <div style="margin-bottom:12px">
+        <label for="bulk-dates">Holiday dates</label>
+        <textarea id="bulk-dates" name="bulk_dates" rows="5" placeholder="2027-10-10&#10;2027-10-11&#10;2027-10-12" required></textarea>
+      </div>
+      <button type="submit" onclick="return confirm('Save all entered holiday dates? Existing dates will be skipped.');">＋ Add All Dates</button>
+    </form>
+    <hr style="border:0;border-top:1px solid #e8ebf1;margin:22px 0">
+    <h3 style="margin:0 0 8px;color:#243b63">Add a Continuous Holiday Period</h3>
+    <p class="muted">Use this when every date between the start and end date is a holiday.</p>
+    <form method="post" class="range-form">
+      <input type="hidden" name="action" value="range">
+      <div class="grid range-grid">
+        <div>
+          <label for="range-title">Holiday name</label>
+          <input id="range-title" name="title" maxlength="120" placeholder="e.g. Dashain Vacation" required>
+        </div>
+        <div>
+          <label for="start-day">Start date</label>
+          <input id="start-day" name="start_day" type="date" required>
+        </div>
+        <div>
+          <label for="end-day">End date</label>
+          <input id="end-day" name="end_day" type="date" required>
+        </div>
+        <button type="submit" onclick="return confirm('Add every date in this holiday period? Existing dates will be skipped.');">Add Date Range</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Holiday List</h2>
+    {% if rows %}
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Holiday name / edit details</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.day }}</strong></td>
+          <td>
+            <form method="post" class="inline">
+              <input type="hidden" name="action" value="update">
+              <input type="hidden" name="old_day" value="{{ row.day }}">
+              <input type="date" name="day" value="{{ row.day }}" required>
+              <input type="text" name="title" value="{{ row.title or 'Holiday' }}" maxlength="120" required aria-label="Holiday name">
+              <button type="submit">Save</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('delete_holiday') }}" onsubmit="return confirm('Delete this holiday?');">
+              <input type="hidden" name="day" value="{{ row.day }}">
+              <button class="danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty">No holidays have been added yet.</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Upcoming Holidays</h2>
+    {% if upcoming %}
+      {% for row in upcoming %}
+        <p><strong>{{ row.day }}</strong> — {{ row.title or 'Holiday' }}</p>
+      {% endfor %}
+    {% else %}
+      <p class="empty">No upcoming holidays.</p>
+    {% endif %}
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

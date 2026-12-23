@@ -1,0 +1,823 @@
+*{box-sizing:border-box}
+:root{--navy:#173b59;--blue:#1e668d;--gold:#d7a84b;--ink:#203044;--muted:#68798a;--paper:#f3f6f9}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+a{color:inherit}
+.site-header{background:var(--navy);color:#fff;padding:18px max(5%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:52px;height:52px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:1px;color:#fff}
+.brand-copy{display:grid;gap:2px}
+.brand-copy strong{font-size:14px;letter-spacing:.7px}
+.brand-copy span{font-size:13px;color:#d5e1eb}
+.admin-link{color:#fff;text-decoration:none;border:1px solid #8ca5b8;padding:8px 14px;border-radius:7px;font-size:14px}
+.admin-link:hover{background:#ffffff18}
+.home-main{max-width:1120px;margin:38px auto;padding:0 22px}
+.welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:25px;background:linear-gradient(120deg,#173b59,#236b91);color:#fff;padding:30px 34px;border-radius:16px;box-shadow:0 12px 28px #183b5920}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:#f0c66d;margin:0 0 8px}
+.welcome-panel h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:0 0 9px;color:#fff}
+.welcome-text{margin:0;color:#e1ebf2}
+.time-panel{min-width:225px;padding:15px 18px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff12;display:grid;gap:4px}
+.time-label{font-size:10px;letter-spacing:1.2px;color:#d4e2ec}
+.time-panel strong{font-size:25px;letter-spacing:1px}
+.time-panel span:last-child{font-size:12px;color:#e1ebf2}
+.attendance-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.85fr);gap:22px;margin-top:24px;align-items:start}
+.attendance-card,.guide-card{background:#fff;border:1px solid #e3e9ef;border-radius:14px;padding:27px;box-shadow:0 6px 20px #193b5910}
+.card-heading{display:flex;align-items:center;gap:13px;margin-bottom:23px}
+.heading-icon{width:43px;height:43px;border-radius:12px;background:#e8f2f7;color:var(--blue);font-size:24px;font-weight:700;display:grid;place-items:center}
+.card-heading h2,.guide-card h2{margin:0;color:var(--navy);font-size:21px}
+.card-heading p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.attendance-form{display:grid;gap:9px}
+.attendance-form label{font-weight:700;font-size:14px;margin-top:7px}
+.attendance-form input{width:100%;padding:14px 15px;border:1px solid #cbd6df;border-radius:8px;font-size:16px;background:#fbfcfd;outline:none}
+.attendance-form input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1e668d20;background:#fff}
+.checkin-button{margin-top:12px;width:100%;border:0;border-radius:8px;padding:15px 18px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:center;gap:12px;align-items:center}
+.checkin-button:hover{background:#174f70}
+.privacy-note{font-size:12px;color:var(--muted);margin:15px 0 0}
+.guide-card h2{margin-bottom:16px}
+.guide-card ul{padding-left:20px;margin:0;color:#526477}
+.guide-card li{padding:0 0 12px 3px}
+.help-note{margin-top:15px;padding:14px;background:#f1f6f9;border-left:3px solid var(--gold);border-radius:6px}
+.help-note strong{color:var(--navy)}
+.help-note p{margin:4px 0 0;font-size:13px;color:#5d6d7c}
+.notice{padding:12px 14px;border-radius:8px;margin:0 0 17px;font-size:14px}
+.notice.success{background:#e6f5eb;color:#1d6739;border:1px solid #b9e2c6}
+.notice.error{background:#fff0ef;color:#9b3430;border:1px solid #f0c5c2}
+.home-footer{display:flex;justify-content:space-between;gap:12px;color:#7a8996;font-size:12px;padding:25px 2px}
+body:not(.student-home) header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+body:not(.student-home) nav a{color:white;margin-left:16px}
+body:not(.student-home) main{max-width:1100px;margin:30px auto;padding:0 18px}
+body:not(.student-home) h1{color:var(--navy)}
+body:not(.student-home) .card{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 10px #0001;margin:18px 0}
+body:not(.student-home) form{display:grid;gap:12px;max-width:650px}
+body:not(.student-home) label{display:grid;gap:6px;font-weight:600}
+body:not(.student-home) input,body:not(.student-home) select{padding:11px;border:1px solid #ccd4dd;border-radius:6px;font-size:16px}
+body:not(.student-home) button{background:var(--blue);color:white;border:0;padding:11px 18px;border-radius:6px;cursor:pointer;font-weight:bold;width:max-content}
+body:not(.student-home) .danger{background:#a63b3b}
+body:not(.student-home) .flash{padding:12px;margin:10px 0;border-radius:6px;background:#e7f2e9}
+body:not(.student-home) .error{background:#fbe4e4}
+body:not(.student-home) .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+body:not(.student-home) .grid .card strong{font-size:28px}
+body:not(.student-home) .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+body:not(.student-home) .links a{background:white;padding:16px;border-radius:8px;color:#175477;text-decoration:none;box-shadow:0 2px 8px #0001}
+body:not(.student-home) table{width:100%;border-collapse:collapse;background:white;margin-top:18px}
+body:not(.student-home) td,body:not(.student-home) th{padding:10px;border:1px solid #d8dee6;text-align:left}
+body:not(.student-home) th{background:#e8eef4}
+@media(max-width:720px){.home-main{margin:22px auto;padding:0 14px}.welcome-panel{align-items:stretch;flex-direction:column;padding:24px}.time-panel{min-width:0}.attendance-layout{grid-template-columns:1fr}.attendance-card,.guide-card{padding:21px}.home-footer{flex-direction:column}.brand-copy strong{font-size:12px}}
+@media(max-width:420px){.brand-mark{width:44px;height:44px}.brand-copy strong{max-width:205px;font-size:11px}.admin-link{font-size:12px;padding:7px 10px}}
+
+/* Admin dashboard */
+body.admin-home{background:#f2f5f8;color:#203044}
+.admin-topbar{background:#173b59;color:#fff;padding:15px max(4%,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.admin-brand{display:flex;align-items:center;gap:12px}
+.admin-brand-mark{width:46px;height:46px;border:2px solid #d7a84b;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.admin-brand>div:last-child{display:grid;gap:2px}
+.admin-brand strong{font-size:13px;letter-spacing:.5px}
+.admin-brand span{font-size:12px;color:#d3e0e9}
+.admin-top-actions{display:flex;align-items:center;gap:17px;flex-wrap:wrap;font-size:13px}
+.admin-top-actions a{color:#fff;text-decoration:none}
+.admin-top-actions .logout-link{border:1px solid #91a9ba;border-radius:6px;padding:7px 11px}
+.admin-status{color:#dce8ef}.admin-status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#69d39a;margin-right:6px}
+.admin-shell{max-width:1180px;margin:32px auto;padding:0 20px}
+.admin-welcome{display:flex;justify-content:space-between;align-items:center;gap:22px;background:linear-gradient(120deg,#173b59,#286d91);color:#fff;border-radius:15px;padding:27px 30px;box-shadow:0 10px 25px #173b591a}
+.admin-eyebrow{font-size:10px;letter-spacing:1.8px;color:#f0c66d;font-weight:bold;margin:0 0 5px}
+.admin-welcome h1{font-size:32px;color:#fff;margin:0 0 5px}
+.admin-welcome p:last-child{margin:0;color:#dce8ef}
+.admin-date{min-width:220px;border:1px solid #ffffff45;background:#ffffff12;border-radius:10px;padding:12px 15px;display:grid;gap:3px}
+.admin-date span{font-size:10px;letter-spacing:1px;color:#d3e0e9}
+.admin-date strong{font-size:23px}.admin-date small{color:#dce8ef}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0 30px}
+.stat-card{background:#fff;border:1px solid #e3e9ef;border-radius:11px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px #173b5909}
+.stat-icon{width:43px;height:43px;border-radius:10px;background:#eaf2f7;color:#1e668d;display:grid;place-items:center;font-size:22px}
+.stat-card div{display:grid;gap:1px}.stat-card small{font-size:12px;color:#6b7c8d}.stat-card strong{font-size:25px;color:#173b59}
+.admin-section{margin-top:8px}
+.section-heading h2{margin:0;color:#173b59;font-size:22px}.section-heading p{margin:3px 0 14px;color:#718090;font-size:13px}
+.admin-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.module-card{background:#fff;border:1px solid #e2e8ee;border-radius:11px;padding:17px;display:flex;align-items:center;gap:14px;text-decoration:none;color:#203044;box-shadow:0 3px 12px #173b5908;transition:transform .15s,border-color .15s}
+.module-card:hover{transform:translateY(-2px);border-color:#9db8ca}
+.module-icon{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:#eaf2f7;color:#1e668d;display:grid;place-items:center;font-size:22px}
+.module-copy{display:grid;gap:4px;flex:1}.module-copy strong{color:#173b59;font-size:15px}.module-copy small{color:#718090;font-size:12px;line-height:1.45}
+.module-card>b{font-size:20px;color:#1e668d}
+.export-module{grid-column:1/-1;background:#f9fcfe}
+.admin-tip{margin-top:22px;padding:17px 19px;background:#fff8e9;border:1px solid #f0dfb7;border-left:4px solid #d7a84b;border-radius:8px}
+.admin-tip strong{color:#72541c}.admin-tip p{margin:5px 0 0;color:#6b6250;font-size:13px}
+.admin-footer{text-align:center;padding:25px 0 10px;color:#83909b;font-size:12px}
+@media(max-width:760px){.admin-shell{margin:20px auto;padding:0 14px}.admin-welcome{align-items:stretch;flex-direction:column;padding:22px}.admin-date{min-width:0}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-module-grid{grid-template-columns:1fr}.export-module{grid-column:auto}}
+@media(max-width:430px){.admin-brand strong{font-size:11px}.admin-top-actions{gap:10px}.stat-card{padding:13px;gap:9px}.stat-icon{width:36px;height:36px;flex-basis:36px}.stat-card strong{font-size:21px}}
+
+/* NICA logo restored */
+.brand-logo{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;display:block}
+.admin-brand-logo{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;display:block;flex:0 0 auto}
+.brand{align-items:center}
+.admin-brand{display:flex;align-items:center;gap:13px}
+.admin-brand>div:not(.admin-brand-mark){display:grid;gap:2px}
+.admin-brand>div strong{font-size:14px;letter-spacing:.6px}
+.admin-brand>div span{font-size:13px;color:#d5e1eb}
+
+
+/* Admin dashboard theme: Lavender & White */
+body.admin-home {
+    background: #f5f0ff !important;
+    color: #34264a;
+}
+body.admin-home .admin-topbar {
+    background: #ffffff !important;
+    color: #4b3470 !important;
+    border-bottom: 1px solid #e7dcfa;
+    box-shadow: 0 3px 14px rgba(90, 62, 130, 0.08);
+}
+body.admin-home .admin-topbar,
+body.admin-home .admin-topbar a,
+body.admin-home .admin-topbar button {
+    color: #4b3470 !important;
+}
+body.admin-home .admin-welcome {
+    background: linear-gradient(135deg, #8f70c8, #b69be8) !important;
+    color: #ffffff !important;
+}
+body.admin-home .admin-welcome * {
+    color: #ffffff !important;
+}
+body.admin-home .stat-card,
+body.admin-home .module-card,
+body.admin-home .admin-tip {
+    background: #ffffff !important;
+    border: 1px solid #eadff8 !important;
+    box-shadow: 0 5px 18px rgba(90, 62, 130, 0.07);
+}
+body.admin-home .stat-icon,
+body.admin-home .module-icon {
+    background: #f0e8ff !important;
+    color: #7654ad !important;
+}
+body.admin-home .stat-card strong,
+body.admin-home .module-copy strong,
+body.admin-home .section-heading h2 {
+    color: #493365 !important;
+}
+body.admin-home .admin-eyebrow,
+body.admin-home .admin-date,
+body.admin-home .module-copy,
+body.admin-home .admin-tip {
+    color: #6e5a88;
+}
+body.admin-home .module-card > b {
+    color: #8b6ac1 !important;
+}
+body.admin-home a:hover,
+body.admin-home button:hover {
+    filter: brightness(0.97);
+}
+
+/* Attendance reports */
+.report-tabs{display:flex;gap:9px;margin:18px 0;flex-wrap:wrap}
+.report-tabs a{padding:10px 20px;border:1px solid #e4d8f5;border-radius:9px;background:#fff;color:#604783;text-decoration:none;font-weight:700}
+.report-tabs a.active{background:#805fb5;color:#fff;border-color:#805fb5}
+.report-panel{background:#fff;border:1px solid #eadff8;border-radius:14px;padding:20px;box-shadow:0 5px 18px rgba(90,62,130,.06)}
+.report-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #eee7f6}
+.report-filters label{display:grid;gap:6px;min-width:170px;flex:1;color:#624d7d;font-size:13px;font-weight:700}
+.report-filters input,.report-filters select{width:100%;padding:10px;border:1px solid #d9cbea;border-radius:8px;background:#fff;color:#34264a;font:inherit}
+.report-filters button,.report-export{background:#805fb5;color:#fff;border:0;border-radius:8px;padding:11px 16px;text-decoration:none;font-weight:700;cursor:pointer}
+.report-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0}
+.report-title h2{margin:0;color:#493365}.report-title p,.report-note{color:#796b8b;font-size:13px;margin:5px 0}
+.report-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.report-stats div{background:#f6f1ff;border:1px solid #eadff8;border-radius:9px;padding:12px;display:grid;gap:3px}
+.report-stats small{color:#75628d}.report-stats strong{font-size:23px;color:#493365}
+.table-wrap{overflow-x:auto}.report-table{border-collapse:collapse;width:100%;min-width:680px;font-size:13px}
+.report-table th{background:#805fb5;color:#fff;padding:10px;text-align:left;white-space:nowrap}
+.report-table td{padding:9px 10px;border-bottom:1px solid #eee8f5;color:#443653;white-space:nowrap}
+.report-table tbody tr:nth-child(even){background:#fbf9ff}.empty-row{text-align:center;padding:25px!important;color:#847692!important}
+.status-pill{display:inline-block;min-width:28px;text-align:center;padding:4px 8px;border-radius:20px;background:#f0eaff;color:#604783;font-weight:700}
+.status-p{background:#e5f7ed;color:#187346}.status-l{background:#fff3d8;color:#8a5a00}.status-a{background:#ffe8e8;color:#a52d2d}.status-e{background:#e9f1ff;color:#315c9b}.status-s{background:#f3eaff;color:#7445a5}
+@media(max-width:650px){.report-panel{padding:13px}.report-title{align-items:flex-start;flex-direction:column}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.report-filters label{min-width:100%}}
+
+/* Student management actions */
+.table-wrap{width:100%;overflow-x:auto}.student-actions{white-space:nowrap}.student-actions form{display:inline-block;margin:0 0 0 6px}.button-link{display:inline-block;padding:9px 14px;border-radius:9px;background:#eee8ff;color:#49357a;text-decoration:none;font-weight:600}.danger-button{background:#b4233a!important;color:#fff!important;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+
+
+/* Compact student management forms and controls */
+body.student-management main{max-width:1180px}
+body.student-management .card{padding:18px 20px}
+body.student-management .card form{max-width:none;display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px 12px;align-items:end}
+body.student-management .card label{font-size:13px;gap:4px;color:#55436f}
+body.student-management input,body.student-management select{min-width:0;width:100%;padding:8px 10px;font-size:14px;border:1px solid #d9cbea;border-radius:7px}
+body.student-management .card button{padding:9px 14px;font-size:13px;min-height:36px}
+body.student-management table{font-size:13px}
+body.student-management td,body.student-management th{padding:7px 8px}
+body.student-management td form{max-width:none;display:inline-flex;gap:6px;align-items:center;margin:0}
+body.student-management td select{width:auto;max-width:210px;padding:6px 8px;font-size:12px}
+body.student-management td button{padding:7px 10px;font-size:12px}
+body.student-management .button-link,body.student-management .danger-button{padding:7px 10px;font-size:12px;border-radius:7px}
+body.student-edit-page .card form{max-width:650px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.student-edit-page .card form button,body.student-edit-page .card form .button-link{justify-self:start}
+@media(max-width:850px){body.student-management .card form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){body.student-management .card form,body.student-edit-page .card form{grid-template-columns:1fr}body.student-management .card{padding:14px}body.student-management td select{max-width:145px}}
+
+/* Unified lavender + white theme for every admin and student-facing page */
+body:not(.student-home){background:#f3edff;color:#392b50}
+body:not(.student-home) header{background:#fff;color:#4b3470;border-bottom:1px solid #e6dcf5;box-shadow:0 3px 15px rgba(80,55,120,.07)}
+body:not(.student-home) header nav a{color:#604783}
+body:not(.student-home) h1,body:not(.student-home) h2{color:#4b3470}
+body:not(.student-home) main{max-width:1180px}
+body:not(.student-home) .card{background:#fff;border:1px solid #e7ddf5;border-radius:14px;box-shadow:0 6px 20px rgba(90,62,130,.06)}
+body:not(.student-home) input,body:not(.student-home) select,body:not(.student-home) textarea{border:1px solid #d9cbea;background:#fff;color:#392b50;border-radius:8px;padding:10px 12px;font:inherit;max-width:100%}
+body:not(.student-home) button{background:#805fb5;border-radius:8px;padding:10px 16px}
+body:not(.student-home) table{border:1px solid #eadff8;border-radius:10px;overflow:hidden}
+body:not(.student-home) th{background:#805fb5;color:#fff;border-color:#d9cbea}
+body:not(.student-home) td{border-color:#eee7f6}
+body:not(.student-home) .flash{border:1px solid #d9cbea;border-radius:8px}
+body.student-home{background:#f3edff}
+body.student-home .site-header{background:#fff;color:#4b3470;border-bottom:1px solid #e7dcfa;box-shadow:0 3px 14px rgba(90,62,130,.08)}
+body.student-home .brand-copy span{color:#78658e}
+body.student-home .admin-link{color:#604783;border-color:#d9cbea}
+body.student-home .welcome-panel{background:linear-gradient(120deg,#805fb5,#b69be8)}
+body.student-home .eyebrow{color:#f4eaff}
+body.student-home .heading-icon{background:#f0e8ff;color:#7654ad}
+body.student-home .checkin-button{background:#805fb5}
+.home-links{display:flex;gap:8px;flex-wrap:wrap}
+.form-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px!important;max-width:none!important;align-items:end}
+.form-grid label{font-size:13px;color:#604783}
+.inline-form{display:inline-flex!important;margin:0!important}
+.muted,.privacy-note{color:#7b6a8e;font-size:13px}
+.profile-head,.portal-profile{display:flex;align-items:center;gap:20px}
+.profile-photo{width:110px;height:110px;object-fit:cover;border-radius:16px;border:3px solid #e7dcfa}
+.portal-page{background:#f3edff!important;min-height:100vh}
+.portal-page header{background:#fff!important;color:#4b3470!important}
+.portal-page header nav a{color:#604783!important}
+.portal-page main{max-width:1050px!important;position:relative}
+.portal-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.portal-stats>div{background:#fff;border:1px solid #e7ddf5;border-radius:14px;padding:18px;display:grid;gap:5px}
+.portal-stats small{color:#78658e}.portal-stats strong{font-size:28px;color:#604783}
+.portal-watermark{position:fixed;right:12px;bottom:12px;z-index:5;opacity:.22;color:#604783;font-weight:800;pointer-events:none;transform:rotate(-12deg);font-size:12px}
+.portal-login{max-width:520px;margin:40px auto}
+@media(max-width:650px){.profile-head,.portal-profile{align-items:flex-start;flex-direction:column}.portal-stats{grid-template-columns:1fr}.home-links{justify-content:flex-end}}
+.brand-logo{width:54px;height:54px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
+.admin-brand-logo{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+
+/* Dynamic monthly attendance register */
+.monthly-register{width:max-content;min-width:100%;font-size:12px}
+.monthly-register th,.monthly-register td{text-align:center;padding:7px 8px}
+.monthly-register th:nth-child(1),.monthly-register td:nth-child(1){min-width:42px}
+.monthly-register th:nth-child(2),.monthly-register td:nth-child(2){min-width:105px}
+.monthly-register th:nth-child(3),.monthly-register td:nth-child(3){min-width:175px}
+.monthly-register .student-name-cell{text-align:left}
+.monthly-register .day-cell{min-width:32px;padding:5px 3px}
+.monthly-register .no-class{background:#e8e4ed!important;color:#8a8492!important}
+.monthly-register .status-pill{padding:3px 5px;min-width:22px;font-size:11px}
+.monthly-register thead tr:nth-child(1) th,.monthly-register thead tr:nth-child(2) th{background:#eee8f8;color:#594477;border-bottom:1px solid #ddd2ec}
+
+/* NICA visual refresh — consistent lavender, white and accessible spacing */
+:root{--nica-purple:#7652a8;--nica-purple-dark:#513477;--nica-lavender:#f4efff;--nica-border:#e7ddf4;--nica-muted:#786b89;--nica-shadow:0 10px 28px rgba(74,48,111,.08)}
+html{scroll-behavior:smooth}
+body:not(.student-home){background:linear-gradient(180deg,#f7f3ff 0%,#f1ebfb 100%);color:#352747}
+body:not(.student-home) header,body:not(.student-home) .admin-topbar{background:rgba(255,255,255,.96)!important;color:var(--nica-purple-dark)!important;border-bottom:1px solid var(--nica-border);box-shadow:0 4px 18px rgba(74,48,111,.07);backdrop-filter:blur(10px)}
+body:not(.student-home) header nav a,body:not(.student-home) .admin-top-actions a{color:var(--nica-purple-dark)!important;text-decoration:none;font-weight:600}
+body:not(.student-home) header nav a:hover,body:not(.student-home) .admin-top-actions a:hover{color:var(--nica-purple)!important}
+.admin-brand strong{color:var(--nica-purple-dark);letter-spacing:.65px}
+.admin-brand span,.admin-status{color:var(--nica-muted)!important}
+.admin-status i{background:#36b981;box-shadow:0 0 0 4px #36b98120}
+.admin-top-actions .logout-link{border:1px solid #d9c9ee!important;border-radius:9px;padding:8px 13px;background:#f8f4ff}
+.admin-shell{max-width:1240px;margin:34px auto;padding:0 22px}
+.admin-welcome{position:relative;overflow:hidden;background:linear-gradient(115deg,#65448f 0%,#8e6bc1 58%,#b69add 100%);border:1px solid #a78acb;border-radius:22px;padding:34px 36px;box-shadow:0 16px 36px rgba(91,61,137,.18)}
+.admin-welcome:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff30;border-radius:50%;right:8%;top:-145px;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff09}
+.admin-eyebrow{color:#f1e7ff;letter-spacing:2.2px}
+.admin-welcome h1{font-size:clamp(30px,4vw,39px);letter-spacing:-.7px}
+.admin-welcome p:last-child{color:#f0e8fb;font-size:14px}
+.admin-date{position:relative;z-index:1;min-width:235px;border:1px solid #ffffff55;background:#ffffff19;border-radius:15px;padding:15px 18px;box-shadow:inset 0 1px #ffffff20}
+.admin-date span{color:#f0e8fb}.admin-date strong{font-size:26px;color:#fff}.admin-date small{color:#f0e8fb}
+.stat-grid{gap:17px;margin:22px 0 34px}
+.stat-card{border:1px solid var(--nica-border);border-radius:16px;padding:20px;box-shadow:var(--nica-shadow);transition:transform .18s ease,box-shadow .18s ease}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(74,48,111,.12)}
+.stat-icon{width:48px;height:48px;border-radius:14px;background:#f0e8fb;color:var(--nica-purple);font-size:22px}
+.stat-card small{color:var(--nica-muted);font-weight:600}.stat-card strong{font-size:28px;color:var(--nica-purple-dark)}
+.section-heading h2{font-size:23px;letter-spacing:-.25px;color:var(--nica-purple-dark)}
+.section-heading p{color:var(--nica-muted)}
+.admin-module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.module-card{position:relative;min-height:104px;border:1px solid var(--nica-border);border-radius:15px;padding:19px;background:rgba(255,255,255,.96);box-shadow:0 5px 18px rgba(74,48,111,.055);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.module-card:hover{transform:translateY(-3px);border-color:#bda6dc;box-shadow:0 13px 26px rgba(74,48,111,.11)}
+.module-icon{width:48px;height:48px;flex-basis:48px;border-radius:14px;background:linear-gradient(145deg,#f3edff,#e8dcf8);color:var(--nica-purple);font-size:22px}
+.module-copy strong{color:var(--nica-purple-dark);font-size:15px}.module-copy small{color:var(--nica-muted);font-size:12.5px}
+.module-card>b{color:#9a7bc4;font-size:22px;transition:transform .18s ease}.module-card:hover>b{transform:translateX(4px)}
+.export-module{grid-column:auto;background:#fff}
+.admin-tip{margin-top:26px;background:#fff;border:1px solid var(--nica-border);border-left:4px solid #9a7bc4;border-radius:13px;padding:19px 21px;box-shadow:0 5px 16px rgba(74,48,111,.045)}
+.admin-tip strong{color:var(--nica-purple-dark)}.admin-tip p{color:var(--nica-muted);line-height:1.65}
+.admin-footer{color:#9385a4;padding:30px 0 14px}
+/* Shared form, table and content polish across admin pages */
+body:not(.student-home) main{max-width:1240px;margin:34px auto;padding:0 22px}
+body:not(.student-home) h1{font-size:clamp(25px,3vw,32px);letter-spacing:-.45px;color:var(--nica-purple-dark)}
+body:not(.student-home) h2{color:var(--nica-purple-dark)}
+body:not(.student-home) .card{padding:23px;border:1px solid var(--nica-border);border-radius:16px;box-shadow:var(--nica-shadow);margin:18px 0}
+body:not(.student-home) form{gap:13px}
+body:not(.student-home) input,body:not(.student-home) select,body:not(.student-home) textarea{border:1px solid #d9cbea;border-radius:9px;padding:10px 12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+body:not(.student-home) input:focus,body:not(.student-home) select:focus,body:not(.student-home) textarea:focus{outline:none;border-color:#9a7bc4;box-shadow:0 0 0 3px #9a7bc41f}
+body:not(.student-home) button{background:linear-gradient(135deg,#7652a8,#9270c1);border-radius:9px;padding:11px 17px;box-shadow:0 4px 10px #7652a822;transition:transform .15s,filter .15s}
+body:not(.student-home) button:hover{filter:brightness(1.05);transform:translateY(-1px)}
+body:not(.student-home) .danger{background:#b64b61;box-shadow:0 4px 10px #b64b6120}
+body:not(.student-home) table{border:1px solid var(--nica-border);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(74,48,111,.04)}
+body:not(.student-home) th{background:#7652a8;color:#fff;border-color:#8c70b3;font-weight:700;white-space:nowrap}
+body:not(.student-home) td{border-color:#eee7f6;background:#fff}
+body:not(.student-home) tr:nth-child(even) td{background:#fcfaff}
+body:not(.student-home) .flash{padding:13px 15px;border-radius:10px;background:#f0eaff;color:#56377f;border-color:#dfd0f1}
+body:not(.student-home) .error{background:#fff0f1;color:#963c50;border-color:#f1cbd2}
+body.student-home .site-header{box-shadow:0 4px 18px rgba(74,48,111,.07)}
+body.student-home .welcome-panel{border-radius:22px;box-shadow:0 16px 34px rgba(91,61,137,.16)}
+body.student-home .attendance-card,body.student-home .guide-card{border:1px solid var(--nica-border);border-radius:17px;box-shadow:var(--nica-shadow)}
+body.student-home .checkin-button{background:linear-gradient(135deg,#7652a8,#9270c1);border-radius:10px;box-shadow:0 5px 13px #7652a822}
+@media(max-width:760px){.admin-shell{margin:22px auto;padding:0 15px}.admin-welcome{padding:25px 23px;border-radius:17px}.stat-grid{gap:11px}.stat-card{padding:15px}.admin-module-grid{grid-template-columns:1fr}.export-module{grid-column:auto}body:not(.student-home) main{margin:22px auto;padding:0 14px}body:not(.student-home) .card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+/* Student portal: keep detailed attendance history collapsed until requested. */
+.portal-attendance-summary{display:flex;flex-wrap:wrap;gap:10px}
+.portal-attendance-summary span{display:flex;gap:9px;align-items:center;background:#f6f1fc;border:1px solid #e7ddf5;border-radius:10px;padding:9px 13px;color:#604783}
+.portal-attendance-summary b{font-size:1.05rem}
+.attendance-history-details{padding:0;overflow:hidden}
+.attendance-history-details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;color:#604783;font-weight:700}
+.attendance-history-details summary::-webkit-details-marker{display:none}
+.attendance-history-details summary::after{content:'＋';font-size:1.2rem}
+.attendance-history-details[open] summary::after{content:'−'}
+.attendance-history-details summary small{font-weight:400;color:#78658e}
+.attendance-history-details .table-wrap{padding:0 18px 18px}
+@media(max-width:650px){.attendance-history-details summary{align-items:flex-start;flex-direction:column}.portal-attendance-summary{gap:7px}}
+
+
+/* =====================================
+   NICA PREMIUM ATTENDANCE CALENDAR
+===================================== */
+
+.attendance-calendar {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 20px;
+    padding: 28px;
+    margin-top: 25px;
+    box-shadow: 0 8px 30px rgba(20, 45, 70, 0.07);
+    overflow: hidden;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 24px;
+    margin: -28px -28px 25px;
+    background: linear-gradient(120deg, #153650, #245d7c);
+    color: white;
+    border-radius: 19px 19px 0 0;
+}
+
+.calendar-header h2 {
+    color: #ffffff;
+    font-size: 23px;
+    margin: 0 0 7px;
+    font-weight: 700;
+}
+
+.calendar-header h3 {
+    color: #e7c879;
+    font-size: 19px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.calendar-nav {
+    display: flex;
+    gap: 10px;
+}
+
+.calendar-nav a {
+    text-decoration: none;
+    color: #ffffff;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 11px 17px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.calendar-nav a:hover {
+    background: #d8b45c;
+    color: #173b59;
+    transform: translateY(-2px);
+}
+
+.calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f5f7fa;
+    padding: 8px 12px;
+    border-radius: 9px;
+    color: #526174;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.calendar-legend b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: #e4ebf2;
+    color: #173b59;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    padding: 12px 3px;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.calendar-day {
+    min-width: 0;
+    min-height: 92px;
+    padding: 12px;
+    border: 1px solid #e8edf2;
+    border-radius: 13px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-family: inherit;
+}
+
+.calendar-day:not(.empty):hover {
+    border-color: #d2ad58;
+    background: #fffcf4;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(30, 60, 85, 0.09);
+}
+
+.day-number {
+    color: #26394c;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.day-status {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 29px;
+    height: 25px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-P .day-status {
+    background: #dcf6e7;
+    color: #16834a;
+}
+
+.status-L .day-status {
+    background: #fff0d4;
+    color: #b8750b;
+}
+
+.status-A .day-status {
+    background: #ffe1e1;
+    color: #c33c3c;
+}
+
+.status-E .day-status {
+    background: #dceeff;
+    color: #2875b9;
+}
+
+.status-S .day-status {
+    background: #eee3ff;
+    color: #7950b5;
+}
+
+.has-holiday {
+    background: #fffaf0;
+    border-color: #f0dfb6;
+}
+
+.holiday-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #a47720;
+    background: #fff0c9;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.calendar-day.empty {
+    background: #f8fafc;
+    border: 1px dashed #e8edf2;
+    cursor: default;
+}
+
+.calendar-detail {
+    margin-top: 22px;
+    padding: 17px 20px;
+    background: #f5f8fb;
+    border: 1px solid #e7edf3;
+    border-left: 4px solid #d3ad55;
+    border-radius: 11px;
+    color: #526174;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+    .attendance-calendar {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .calendar-header {
+        margin: -16px -16px 20px;
+        padding: 20px 16px;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .calendar-header h2 {
+        font-size: 19px;
+    }
+
+    .calendar-header h3 {
+        font-size: 16px;
+    }
+
+    .calendar-nav a {
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .calendar-grid {
+        gap: 5px;
+    }
+
+    .calendar-weekday {
+        font-size: 10px;
+        padding: 8px 0;
+    }
+
+    .calendar-day {
+        min-height: 70px;
+        padding: 7px 5px;
+        border-radius: 9px;
+        gap: 6px;
+    }
+
+    .day-number {
+        font-size: 12px;
+    }
+
+    .day-status {
+        min-width: 23px;
+        height: 21px;
+        font-size: 10px;
+    }
+
+    .holiday-label {
+        font-size: 8px;
+        padding: 4px;
+    }
+
+    .calendar-legend {
+        gap: 6px;
+    }
+
+    .calendar-legend span {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+}
+
+/* NICA CLEAN MODERN CALENDAR */
+
+section.attendance-calendar {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 5px 20px rgba(20,40,60,.04);
+}
+
+section.attendance-calendar .calendar-header {
+    background: #173b59;
+    padding: 24px;
+    border-radius: 12px;
+    margin: -24px -24px 25px;
+}
+
+section.attendance-calendar .calendar-header h2 {
+    color: #ffffff;
+    font-size: 23px;
+}
+
+section.attendance-calendar .calendar-header h3 {
+    color: #e4c477;
+}
+
+section.attendance-calendar .calendar-nav a {
+    background: #ffffff;
+    color: #173b59;
+    border: none;
+    border-radius: 8px;
+}
+
+section.attendance-calendar .calendar-legend span {
+    background: #f5f7fa;
+    border: 1px solid #edf0f4;
+}
+
+section.attendance-calendar .calendar-grid {
+    gap: 8px;
+}
+
+section.attendance-calendar .calendar-weekday {
+    color: #64748b;
+    font-size: 12px;
+    padding: 12px 3px;
+}
+
+section.attendance-calendar .calendar-day {
+    background: #ffffff !important;
+    border: 1px solid #e6ebf0 !important;
+    border-radius: 10px;
+    min-height: 78px;
+    padding: 10px;
+    gap: 8px;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+section.attendance-calendar .calendar-day:not(.empty):hover {
+    background: #f7faff !important;
+    border-color: #8da9c0 !important;
+    transform: translateY(-2px);
+}
+
+section.attendance-calendar .day-number {
+    color: #243b53;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+section.attendance-calendar .day-status {
+    min-width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    font-size: 10px;
+}
+
+section.attendance-calendar .status-P .day-status {
+    background: #e2f5e9;
+    color: #23834c;
+}
+
+section.attendance-calendar .status-L .day-status {
+    background: #fff1d9;
+    color: #ad710c;
+}
+
+section.attendance-calendar .status-A .day-status {
+    background: #fde8e8;
+    color: #c33d3d;
+}
+
+section.attendance-calendar .status-E .day-status {
+    background: #e7f0fc;
+    color: #326da8;
+}
+
+section.attendance-calendar .status-S .day-status {
+    background: #eee9f8;
+    color: #7656a8;
+}
+
+section.attendance-calendar .calendar-day.has-holiday {
+    background: #fffcf4 !important;
+    border: 1px solid #e8d7ad !important;
+}
+
+section.attendance-calendar .holiday-label {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 9px;
+    line-height: 1.3;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: #f8edcf;
+    color: #8b6b29;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+section.attendance-calendar .calendar-day.empty {
+    background: #fafbfd !important;
+    border: 1px dashed #e5eaf0 !important;
+}
+
+section.attendance-calendar .calendar-detail {
+    background: #f7f9fc;
+    border-left: 4px solid #173b59;
+    border-radius: 9px;
+    padding: 17px;
+}
+
+@media(max-width:650px) {
+    section.attendance-calendar {
+        padding: 13px;
+    }
+
+    section.attendance-calendar .calendar-header {
+        margin: -13px -13px 18px;
+        padding: 18px 13px;
+    }
+
+    section.attendance-calendar .calendar-grid {
+        gap: 4px;
+    }
+
+    section.attendance-calendar .calendar-day {
+        min-height: 65px;
+        padding: 6px 4px;
+    }
+
+    section.attendance-calendar .calendar-weekday {
+        font-size: 9px;
+    }
+
+    section.attendance-calendar .holiday-label {
+        font-size: 8px;
+    }
+}
+
+/* Smaller holiday icon */
+section.attendance-calendar .holiday-label::first-letter {
+    font-size: 7px;
+}
+
+section.attendance-calendar .holiday-label {
+    font-size: 8px;
+    padding: 3px 5px;
+    line-height: 1.2;
+}
+
+section.attendance-calendar .calendar-legend span:last-child b {
+    font-size: 10px;
+}
+/* NICA global usability enhancements */
+.nica-draft-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:12px 15px;border:1px solid #cfc3ec;border-radius:12px;background:#f7f3ff;color:#46366c;font-size:14px}
+.nica-draft-banner button{border:0;border-radius:8px;padding:8px 12px;background:#7255a5;color:#fff;font-weight:600;cursor:pointer}
+.nica-draft-banner button[data-action="discard"]{background:#e9e5f0;color:#493d5d}
+.nica-table-search{display:block;width:min(100%,360px);box-sizing:border-box;margin:0 0 12px;padding:10px 12px;border:1px solid #d7dce5;border-radius:9px;font:inherit;background:#fff}
+.nica-loading{opacity:.75;cursor:wait!important}
+.nica-message{animation:nicaMessageIn .2s ease-out}
+@keyframes nicaMessageIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){.nica-draft-banner{align-items:stretch}.nica-draft-banner button{flex:1}.nica-table-search{width:100%}}
+
+button.admin-link{background:transparent;cursor:pointer;font-family:inherit}
+
+
+/* iPhone / iPad Safari and Home Screen app support */
+html { -webkit-text-size-adjust: 100%; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+@supports (padding: max(0px)) {
+  body { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
+}
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  button, input[type="submit"], .button-link, a.admin-link { min-height: 42px; touch-action: manipulation; }
+  .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  img, video { max-width: 100%; height: auto; }
+}

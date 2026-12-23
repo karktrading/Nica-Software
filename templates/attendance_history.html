@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attendance Corrections</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Correction History</b><nav><a href="{{url_for('dashboard')}}">Dashboard</a><a href="{{url_for('manual_attendance')}}">Manual Attendance</a></nav></header><main><h1>Attendance Correction History</h1><section class="card"><div class="table-wrap"><table><tr><th>Changed at</th><th>Student</th><th>Old date/status</th><th>New date/status</th><th>By</th></tr>{% for r in rows %}<tr><td>{{r.changed_at}}</td><td>{{r.student_code}} — {{r.name}}</td><td>{{r.old_day}} / {{r.old_status}}</td><td>{{r.new_day}} / {{r.new_status}}</td><td>{{r.changed_by}}</td></tr>{% else %}<tr><td colspan="5">No corrections recorded.</td></tr>{% endfor %}</table></div></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Settings | NICA</title>
+<style>
+:root{--navy:#173b59;--blue:#1e668d;--gold:#d7a84b;--ink:#203044;--muted:#68798a;--paper:#f3f6f9;--line:#e4eaf0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;width:100%}
+body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:17px clamp(18px,5vw,64px);background:var(--navy);color:#fff}
+.site-header b{font-size:14px;letter-spacing:.5px}
+.site-nav{display:flex;gap:18px;flex-wrap:wrap}
+.site-nav a{color:#fff;text-decoration:none;font-size:13px}
+.site-nav a:hover{text-decoration:underline}
+.settings-main{width:min(1240px,100%);margin:30px auto;padding:0 24px 42px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:29px;margin:7px 0;color:var(--navy)}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.status-pill{background:#e8f1f7;color:var(--navy);border:1px solid #d6e5ef;border-radius:30px;padding:9px 14px;font-size:12px;font-weight:700}
+.flash-message{padding:12px 15px;border-radius:9px;margin:0 0 14px;background:#e9f6ed;color:#23643a}
+.flash-message.error{background:#fff0ee;color:#9b3027}
+.settings-form{width:100%;max-width:none;margin:0}
+.settings-layout{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.settings-card{min-width:0;width:100%;background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:0 5px 18px rgba(28,54,78,.045)}
+.settings-card.wide{grid-column:1/-1}
+.card-heading{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.card-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#edf4f8;color:var(--blue);font-size:18px;font-weight:700}
+h2{font-size:18px;margin:0 0 4px;color:var(--navy)}
+.card-description{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;width:100%}
+.settings-card label{display:block;min-width:0;font-size:13px;font-weight:700;color:#34495c;margin:14px 0}
+.settings-card input:not([type=checkbox]){display:block;width:100%;max-width:100%;min-width:0;margin-top:8px;padding:12px 13px;border:1px solid #d8e1e9;border-radius:9px;background:#fff;color:var(--ink);font:14px Arial,Helvetica,sans-serif;outline:none}
+.settings-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,102,141,.1)}
+.check-row{display:flex!important;align-items:center;gap:10px;font-weight:600!important}
+.check-row input{width:17px;height:17px;accent-color:var(--blue)}
+.hint-box{background:#f5f8fa;border-left:3px solid var(--gold);padding:11px 13px;color:var(--muted);font-size:12px;line-height:1.55;border-radius:0 8px 8px 0;margin:13px 0 0}
+.quick-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.quick-links a{background:#edf4f8;color:var(--navy);border:1px solid #dce8ef;border-radius:9px;padding:11px 14px;text-decoration:none;font-size:13px;font-weight:700}
+.quick-links a:hover{background:#dfeef6}
+.form-actions{display:flex;justify-content:flex-end;margin-top:22px}
+.save-button{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:13px 25px;font-size:14px;font-weight:700;cursor:pointer}
+.save-button:hover{background:var(--blue)}
+.footer-note{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:760px){.settings-main{margin-top:22px;padding-left:16px;padding-right:16px}.settings-layout{grid-template-columns:minmax(0,1fr)}.settings-card.wide{grid-column:auto}.field-grid{grid-template-columns:minmax(0,1fr)}h1{font-size:25px}.settings-card{padding:20px}}
+</style>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+<body>
+<header class="site-header">
+  <b>NEPAL INSTITUTE OF CULINARY ARTS</b>
+  <nav class="site-nav">
+    <a href="{{url_for('home')}}">Home</a>
+    <a href="{{url_for('dashboard')}}">Admin Dashboard</a>
+    <a href="{{url_for('admin_logout')}}">Logout</a>
+  </nav>
+</header>
+<main class="settings-main">
+  <div class="page-head">
+    <div><div class="eyebrow">Administration</div><h1>System Settings</h1><p class="subtitle">Manage institute information, attendance timing, security and system maintenance.</p></div>
+    <div class="status-pill">● Settings Control Panel</div>
+  </div>
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in messages %}<div class="flash-message {{cat}}">{{msg}}</div>{% endfor %}
+  {% endwith %}
+  <form class="settings-form" method="post">
+    <div class="settings-layout">
+      <section class="settings-card wide">
+        <div class="card-heading"><div class="card-icon">I</div><div><h2>Institute Settings</h2><p class="card-description">Institute contact information used by the system.</p></div></div>
+        <div class="field-grid">
+          <label>Institute name<input name="institute_name" value="{{institute_name}}" placeholder="Nepal Institute of Culinary Arts"></label>
+          <label>Contact number<input name="institute_phone" value="{{institute_phone}}" placeholder="9823142000 / 9762415434"></label>
+          <label>Email address<input type="email" name="institute_email" value="{{institute_email}}" placeholder="nica.edu.np@gmail.com"></label>
+          <label>Address<input name="institute_address" value="{{institute_address}}" placeholder="Khumaltar Height, Lalitpur"></label>
+        </div>
+      </section>
+      <section class="settings-card">
+        <div class="card-heading"><div class="card-icon">A</div><div><h2>Attendance Schedule</h2><p class="card-description">Set the daily attendance timetable. Changes take effect after saving.</p></div></div>
+        <div class="field-grid">
+          <label>Attendance opening time<input type="time" name="attendance_open" value="{{attendance_open}}" required></label>
+          <label>Present cutoff time<input type="time" name="present_before" value="{{present_before}}" required></label>
+          <label>Late cutoff time<input type="time" name="late_until" value="{{late_until}}" required></label>
+          <label>Attendance closing time<input type="time" name="attendance_close" value="{{attendance_close}}" required></label>
+        </div>
+        <p class="hint-box">Before opening: check-in is closed. Opening to Present cutoff: Present (P). Present cutoff to Late cutoff: Late (L). After Late cutoff: check-in is closed. At Closing: students without a record are automatically marked Absent (A). Saturday and registered institute holidays are excluded.</p>
+      </section>
+      <section class="settings-card">
+        <div class="card-heading"><div class="card-icon">S</div><div><h2>Security Settings</h2><p class="card-description">Change the administrator password.</p></div></div>
+        <label>New administrator password<input type="password" name="new_password" minlength="10" autocomplete="new-password" placeholder="Leave blank to keep current password"></label>
+        <p class="hint-box">Use at least 10 characters. Your current password is never displayed here.</p>
+      </section>
+      <section class="settings-card wide">
+        <div class="card-heading"><div class="card-icon">N</div><div><h2>Network Settings</h2><p class="card-description">Restrict access to approved IP networks.</p></div></div>
+        <p class="check-row"><strong>Student attendance network restriction: Always enabled.</strong> Only approved NICA networks can submit attendance check-ins.</p><input type="hidden" name="network_enabled" value="1">
+        <label>Allowed IP networks (comma-separated)<input name="allowed_networks" value="{{allowed_networks}}" placeholder="192.168.1.0/24"></label>
+        <p class="hint-box">This checks the device’s public or local IP address, not the Wi-Fi name. Update this list if NICA’s router or ISP changes. Do not add personal mobile-data networks.</p>
+      </section>
+      <section class="settings-card">
+        <div class="card-heading"><div class="card-icon">P</div><div><h2>Student Portal</h2><p class="card-description">Student login and attendance portal.</p></div></div>
+        <p class="hint-box">Your existing student login, attendance calendar, results and document features remain available.</p>
+        <div class="quick-links"><a href="{{url_for('student_login')}}" target="_blank" rel="noopener">Open Student Login ↗</a></div>
+      </section>
+      <section class="settings-card">
+        <div class="card-heading"><div class="card-icon">D</div><div><h2>Database &amp; Maintenance</h2><p class="card-description">Database backup and maintenance tools.</p></div></div>
+        <p class="hint-box">Open the backup manager to create and download a database backup before maintenance.</p>
+        <div class="quick-links"><a href="{{url_for('database_backups')}}">Open Backup Manager →</a></div>
+      </section>
+      <section class="settings-card wide">
+        <div class="card-heading"><div class="card-icon">G</div><div><h2>General Settings</h2><p class="card-description">System-wide configuration.</p></div></div>
+        <p class="hint-box">System time zone: Asia/Kathmandu (Nepal). This is kept consistent for attendance dates and times.</p>
+      </section>
+    </div>
+    <div class="form-actions"><button class="save-button" type="submit">Save Settings</button></div>
+  </form>
+  <p class="footer-note">Nepal Institute of Culinary Arts · Attendance Management System</p>
+</main>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

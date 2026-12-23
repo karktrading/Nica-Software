@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Management</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+
+<body class="student-management">
+
+<header>
+  <b>NEPAL INSTITUTE OF CULINARY ARTS</b>
+  <nav>
+    <a href="{{url_for('home')}}">Home</a>
+    {% if admin %}
+      <a href="{{url_for('dashboard')}}">Admin Dashboard</a>
+      <a href="{{url_for('admin_logout')}}">Logout</a>
+    {% else %}
+      <a href="{{url_for('admin_login')}}">Admin Login</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+
+<h1>Student Management</h1>
+
+{% with messages=get_flashed_messages(with_categories=true) %}
+  {% for cat,msg in messages %}
+    <div class="flash {{cat}}">{{msg}}</div>
+  {% endfor %}
+{% endwith %}
+
+<section class="card">
+  <h2>Add Student</h2>
+
+  <form method="post">
+
+    <label>Student ID
+      <input name="student_code" required>
+    </label>
+
+    <label>Student name
+      <input name="name" required>
+    </label>
+
+    <label>Initial PIN (leave blank to generate)
+      <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password" placeholder="4-digit PIN (leave blank to generate)">
+    </label>
+
+    <label>Course
+      <select name="course_id">
+        <option value="">Unassigned</option>
+        {% for c in courses %}
+          <option value="{{c.id}}">{{c.name}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Batch
+      <select name="batch_id">
+        <option value="">Unassigned</option>
+        {% for b in batches %}
+          <option value="{{b.id}}">{{b.name}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <details style="grid-column:1/-1;margin:10px 0"><summary><strong>Personal Information (optional – used for Student Information PDF)</strong></summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px">
+      <label>First name<input name="first_name"></label><label>Middle name<input name="middle_name"></label><label>Last name / surname<input name="last_name"></label>
+      <label>Date of birth<input type="date" name="dob"></label><label>Gender<select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></label>
+      <label>Country of birth<input name="country_of_birth" value="Nepal"></label><label>Home number<input name="home_number"></label><label>Mobile number<input name="mobile_number"></label><label>Work number<input name="work_number"></label><label>Email address<input type="email" name="email"></label><label style="grid-column:1/-1">Home address<textarea name="address"></textarea></label>
+    </div></details>
+    <button>Add Student</button>
+
+  </form>
+</section>
+
+
+<h2>Student List</h2>
+
+<!-- STUDENT FILTERS -->
+
+<section class="card">
+
+  <h3>Find Students</h3>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+
+    <label>
+      Filter by Course
+      <select id="filterCourse">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+          <option value="{{c.id}}">{{c.name}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Filter by Batch
+      <select id="filterBatch">
+        <option value="">All Batches</option>
+        {% for b in batches %}
+          <option value="{{b.id}}">{{b.name}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Filter by Status
+      <select id="filterStatus">
+        <option value="">All Statuses</option>
+        <option>Active</option>
+        <option>Completed</option>
+        <option>On Hold</option>
+        <option>Withdrawn</option>
+        <option>Internship</option>
+        <option>Archived</option>
+      </select>
+    </label>
+
+    <label>
+      Profile Information
+      <select id="filterProfileInfo">
+        <option value="">All Profiles</option>
+        <option value="missing">Missing Information</option>
+        <option value="complete">Complete Information</option>
+      </select>
+    </label>
+
+    <label>
+      Search Student
+      <input
+        type="search"
+        id="studentSearch"
+        placeholder="Enter name or Student ID..."
+        autocomplete="off">
+    </label>
+
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px;">
+
+    <span id="studentCount">Showing students</span>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="clearFilters">Clear Filters</button>
+      <a class="button-link" id="exportStudents" href="{{ url_for('export_students') }}">Export Filtered Excel</a>
+    </div>
+
+  </div>
+
+</section>
+
+
+<div class="table-wrap">
+
+<table id="studentTable">
+
+<thead>
+<tr>
+  <th>Student ID</th>
+  <th>Student Name</th>
+  <th>Course / Batch</th>
+  <th>Profile Information</th>
+  <th>PIN</th>
+  <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for s in rows %}
+
+<tr class="student-row" data-student-status="{{(s.student_status or 'Active')|lower}}">
+
+<td class="student-code">
+  {{s.student_code}}
+</td>
+
+<td class="student-name">
+  {{s.name}}
+</td>
+
+<td>
+
+<form method="post" action="{{url_for('assign_student',i=s.id)}}">
+
+<select name="course_id" class="row-course">
+  <option value="">Unassigned</option>
+
+  {% for c in courses %}
+    <option value="{{c.id}}" {% if s.course_id==c.id %}selected{% endif %}>
+      {{c.name}}
+    </option>
+  {% endfor %}
+</select>
+
+<select name="batch_id" class="row-batch">
+  <option value="">Unassigned</option>
+
+  {% for b in batches %}
+    <option value="{{b.id}}" {% if s.batch_id==b.id %}selected{% endif %}>
+      {{b.name}}
+    </option>
+  {% endfor %}
+</select>
+
+<button type="submit">Save</button>
+
+</form>
+
+</td>
+
+<td>
+{% set profile_required = [s.phone, s.mobile_number, s.email, s.address, s.guardian_name, s.guardian_phone, s.emergency_phone, s.dob, s.admission_date] %}
+{% if profile_required|select|list|length == profile_required|length %}
+  <span class="status-badge profile-info-status" data-profile-info="complete" style="background:#e6f5eb;color:#21683a;padding:5px 9px;border-radius:12px;">Complete</span>
+{% else %}
+  <span class="status-badge profile-info-status" data-profile-info="missing" style="background:#fff2d9;color:#805400;padding:5px 9px;border-radius:12px;">Missing info</span>
+{% endif %}
+</td>
+
+<td>
+
+<form method="post"
+      action="{{url_for('reset_pin',i=s.id)}}"
+      onsubmit="return confirm('Generate a new PIN for this student?')">
+
+<button type="submit">Reset PIN</button>
+
+</form>
+
+</td>
+
+<td class="student-actions">
+
+<a class="button-link" href="{{url_for('edit_student',i=s.id)}}">Edit</a>
+
+<a class="button-link" href="{{url_for('student_profile_admin',i=s.id)}}">Full Profile</a>
+<a class="button-link" href="{{url_for('student_information_pdf',i=s.id)}}">Download PDF</a>
+
+<form method="post"
+      action="{{url_for('delete_student',i=s.id)}}"
+      onsubmit="return confirm('Permanently delete this student and all their attendance history? This cannot be undone.')">
+
+<button class="danger-button" type="submit">Delete</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% else %}
+
+<tr>
+  <td colspan="6">No students added yet.</td>
+</tr>
+
+{% endfor %}
+
+<tr id="noResults" style="display:none;">
+  <td colspan="6" style="text-align:center;padding:20px;">
+    No matching students found.
+  </td>
+</tr>
+
+</tbody>
+</table>
+
+</div>
+
+<div id="studentPagination" class="card" style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
+  <button type="button" id="studentPrevPage">Previous</button>
+  <strong id="studentPageInfo" aria-live="polite">Page 1 of 1</strong>
+  <button type="button" id="studentNextPage">Next</button>
+  <label style="display:flex;align-items:center;gap:6px;">Rows per page
+    <select id="studentPageSize" style="width:auto;min-width:75px;">
+      <option value="25" selected>25</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+      <option value="0">All</option>
+    </select>
+  </label>
+</div>
+
+</main>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+  const courseFilter = document.getElementById("filterCourse");
+  const batchFilter = document.getElementById("filterBatch");
+  const statusFilter = document.getElementById("filterStatus");
+  const profileInfoFilter = document.getElementById("filterProfileInfo");
+  const searchInput = document.getElementById("studentSearch");
+  const clearButton = document.getElementById("clearFilters");
+  const studentCount = document.getElementById("studentCount");
+  const exportLink = document.getElementById("exportStudents");
+  const studentRows = Array.from(document.querySelectorAll(".student-row"));
+  const noResults = document.getElementById("noResults");
+  const prevButton = document.getElementById("studentPrevPage");
+  const nextButton = document.getElementById("studentNextPage");
+  const pageInfo = document.getElementById("studentPageInfo");
+  const pageSizeSelect = document.getElementById("studentPageSize");
+  let currentPage = 1;
+  let matchingRows = studentRows;
+
+  function filterStudents(resetPage = true) {
+    const selectedCourse = courseFilter.value;
+    const selectedBatch = batchFilter.value;
+    const selectedStatus = statusFilter.value.trim().toLowerCase();
+    const selectedProfileInfo = profileInfoFilter.value;
+    const searchText = searchInput.value.trim().toLowerCase();
+
+    matchingRows = studentRows.filter(function(row) {
+      const studentCode = row.querySelector(".student-code").textContent.trim().toLowerCase();
+      const studentName = row.querySelector(".student-name").textContent.trim().toLowerCase();
+      const rowCourse = row.querySelector(".row-course").value;
+      const rowBatch = row.querySelector(".row-batch").value;
+      return (!selectedCourse || rowCourse === selectedCourse) &&
+        (!selectedBatch || rowBatch === selectedBatch) &&
+        (!selectedStatus || row.dataset.studentStatus === selectedStatus) &&
+        (!selectedProfileInfo || row.querySelector(".profile-info-status").dataset.profileInfo === selectedProfileInfo) &&
+        (!searchText || studentCode.includes(searchText) || studentName.includes(searchText));
+    });
+
+    if (resetPage) currentPage = 1;
+    const pageSize = Number(pageSizeSelect.value);
+    const pageCount = pageSize === 0 ? 1 : Math.max(1, Math.ceil(matchingRows.length / pageSize));
+    currentPage = Math.min(currentPage, pageCount);
+    const start = pageSize === 0 ? 0 : (currentPage - 1) * pageSize;
+    const end = pageSize === 0 ? matchingRows.length : start + pageSize;
+    const visibleRows = new Set(matchingRows.slice(start, end));
+
+    studentRows.forEach(row => { row.style.display = visibleRows.has(row) ? "" : "none"; });
+    studentCount.textContent = matchingRows.length === 0
+      ? "No matching students"
+      : `Showing ${start + 1}–${Math.min(end, matchingRows.length)} of ${matchingRows.length} matching students (${studentRows.length} total)`;
+    noResults.style.display = matchingRows.length === 0 ? "" : "none";
+    pageInfo.textContent = `Page ${currentPage} of ${pageCount}`;
+    prevButton.disabled = currentPage <= 1 || matchingRows.length === 0;
+    nextButton.disabled = currentPage >= pageCount || matchingRows.length === 0;
+
+    const exportUrl = new URL("{{ url_for('export_students') }}", window.location.origin);
+    if (selectedCourse) exportUrl.searchParams.set("course_id", selectedCourse);
+    if (selectedBatch) exportUrl.searchParams.set("batch_id", selectedBatch);
+    if (selectedStatus) exportUrl.searchParams.set("status", selectedStatus);
+    if (selectedProfileInfo) exportUrl.searchParams.set("profile_info", selectedProfileInfo);
+    if (searchText) exportUrl.searchParams.set("q", searchText);
+    exportLink.href = exportUrl.toString();
+  }
+
+  courseFilter.addEventListener("change", () => filterStudents(true));
+  batchFilter.addEventListener("change", () => filterStudents(true));
+  statusFilter.addEventListener("change", () => filterStudents(true));
+  profileInfoFilter.addEventListener("change", () => filterStudents(true));
+  searchInput.addEventListener("input", () => filterStudents(true));
+  pageSizeSelect.addEventListener("change", () => filterStudents(true));
+  prevButton.addEventListener("click", () => { currentPage--; filterStudents(false); });
+  nextButton.addEventListener("click", () => { currentPage++; filterStudents(false); });
+  clearButton.addEventListener("click", function() {
+    courseFilter.value = ""; batchFilter.value = ""; statusFilter.value = ""; profileInfoFilter.value = ""; searchInput.value = "";
+    filterStudents(true);
+  });
+  filterStudents();
+});
+
+</script>
+
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body>
+</html>

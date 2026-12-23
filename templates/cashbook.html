@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cashbook | NICA</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<style>
+:root{--ink:#263447;--muted:#718096;--line:#e7ebf1;--purple:#8062b3;--pale:#f5f1fb;--green:#17845d;--red:#b94a48}
+.cash-page{max-width:1450px;margin:24px auto;padding:0 20px 45px;color:var(--ink)}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{font-size:11px;font-weight:850;letter-spacing:1.3px;color:var(--purple);margin:0 0 5px}
+.hero h1{font-size:28px;margin:0;color:var(--ink)}
+.hero p.sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;margin:16px 0;box-shadow:0 6px 22px #2634470a}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.panel h2{font-size:17px;margin:0;color:var(--ink)}
+.panel h3{font-size:14px;margin:18px 0 10px}
+.date-picker,.form-grid{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+label{display:grid;gap:6px;font-size:12px;font-weight:750;color:#536174}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid #dbe2eb;border-radius:8px;padding:10px;background:#fff;min-width:0}
+.date-picker input{min-width:160px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.form-grid input,.form-grid select{width:100%}
+.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:800;cursor:pointer;background:var(--purple);color:#fff}
+.btn.soft{background:#eee8f7;color:#60468f}
+.btn.green{background:#167d59}
+.btn.red{background:#b94a48}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.metric{border:1px solid var(--line);border-radius:12px;padding:14px;background:linear-gradient(135deg,#fff,#faf8fd)}
+.metric small{display:block;color:var(--muted);font-size:11px;font-weight:800}
+.metric strong{display:block;font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+.metric.in strong{color:var(--green)}.metric.out strong{color:var(--red)}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:500px}
+th,td{padding:10px 11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:12px}
+th{background:#f6f3fa;color:#586478;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tfoot th,tfoot td{background:#faf8fd;font-weight:850}
+.muted{color:var(--muted);font-size:12px;line-height:1.55}
+.denom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.denom-card{display:grid;grid-template-columns:1fr 75px;align-items:center;gap:8px;background:#faf9fc;border:1px solid var(--line);padding:9px;border-radius:10px}
+.denom-card b{font-size:13px}.denom-card small{display:block;color:var(--purple);font-size:10px;margin-top:3px}
+.denom-card input{width:100%;padding:8px}
+.diff{background:#fff8e8;border:1px solid #f2dfb5;border-radius:12px;padding:13px}
+.action-cell form{display:inline}
+.delete{border:1px solid #f0d0ce;background:#fff2f1;color:#a33f3b;border-radius:7px;padding:5px 8px;font-size:11px;cursor:pointer}
+.note{background:#f8f6fc;border-left:3px solid var(--purple);padding:10px 12px;border-radius:7px}
+@media(max-width:850px){.two-col{grid-template-columns:1fr}}
+@media(max-width:560px){.cash-page{padding:0 11px 30px}.panel{padding:13px}.hero h1{font-size:23px}.denom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:17px}}
+</style>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+<body class="admin-home">
+<header class="admin-topbar">
+ <div class="admin-brand"><img class="admin-brand-logo" src="{{ url_for('static',filename='nica-logo.webp') }}" alt="NICA"><div><strong>NEPAL INSTITUTE OF CULINARY ARTS</strong><span>Cashbook &amp; Daily Purchase Record</span></div></div>
+ <div class="admin-top-actions"><a href="{{ url_for('dashboard') }}">Admin Dashboard</a><a href="{{ url_for('admin_logout') }}">Log out</a></div>
+</header>
+<main class="cash-page">
+ <div class="hero">
+  <div><p class="eyebrow">FINANCE · DAILY RECORD</p><h1>Daily Cashbook</h1><p class="sub">Record money received, purchases and daily cash reconciliation.</p></div>
+  <a class="btn soft" href="{{ url_for('cashbook_reports') }}">Financial Reports</a><form method="get" class="date-picker"><label>Choose date<input type="date" name="day" value="{{ selected }}" required></label><button class="btn">View Day</button></form>
+ </div>
+
+ {% set total_cash_in = summary.opening_cash + summary.cash_in %}
+ <section class="panel">
+  <div class="panel-head"><h2>Daily Overview · {{ selected }}</h2><span class="muted">All amounts in NPR (Rs.)</span></div>
+  <div class="cards">
+   <div class="metric"><small>Opening Cash</small><strong>Rs. {{ '{:,.2f}'.format(summary.opening_cash) }}</strong></div>
+   <div class="metric in"><small>Total Cash In</small><strong>Rs. {{ '{:,.2f}'.format(summary.cash_in) }}</strong></div>
+   <div class="metric out"><small>Total Cash Out</small><strong>Rs. {{ '{:,.2f}'.format(summary.cash_out) }}</strong></div>
+   <div class="metric"><small>Remaining Balance</small><strong>Rs. {{ '{:,.2f}'.format(summary.remaining_balance) }}</strong></div>
+  </div>
+  <p class="muted">Opening Cash is carried forward automatically from the previous recorded day's Remaining Balance.</p>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>Add Cash In</h2><span class="muted">Money received in cash</span></div>
+  <form method="post"><input type="hidden" name="action" value="entry"><input type="hidden" name="day" value="{{ selected }}"><input type="hidden" name="entry_type" value="IN">
+   <div class="form-grid">
+    <label>Particulars<input name="particulars" maxlength="180" placeholder="e.g. Student payment / Cash received" required></label>
+    <label>Cash In (Rs.)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+   </div><button class="btn green">＋ Add Cash In</button>
+  </form>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>Add Cash Out</h2><span class="muted">Cash payments and purchases</span></div>
+  <form method="post"><input type="hidden" name="action" value="entry"><input type="hidden" name="day" value="{{ selected }}"><input type="hidden" name="entry_type" value="OUT">
+   <div class="form-grid">
+    <label>Particulars<input name="particulars" maxlength="180" placeholder="e.g. Dairy / Vegetable / Supplier" required></label>
+    <label>Cash Out (Rs.)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+   </div><button class="btn red">＋ Add Cash Out</button>
+  </form>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>Daily Cashbook</h2><span class="muted">{{ selected }}</span></div>
+  <div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Date</th><th>Particulars</th><th class="num">Cash In</th><th class="num">Cash Out</th><th class="num">Balance</th><th></th></tr></thead><tbody>
+   <tr><td>{{ selected }}</td><td><b>Opening Cash</b></td><td class="num">—</td><td class="num">—</td><td class="num">Rs. {{ '{:,.2f}'.format(summary.opening_cash) }}</td><td></td></tr>
+   {% set running = namespace(balance=summary.opening_cash) %}
+   {% for e in summary.entries %}
+    {% if e.entry_type == 'IN' %}{% set running.balance = running.balance + e.amount %}{% else %}{% set running.balance = running.balance - e.amount %}{% endif %}
+    <tr><td>{{ selected }}</td><td>{{ e.particulars }}</td>
+     <td class="num">{% if e.entry_type == 'IN' %}Rs. {{ '{:,.2f}'.format(e.amount) }}{% else %}—{% endif %}</td>
+     <td class="num">{% if e.entry_type == 'OUT' %}Rs. {{ '{:,.2f}'.format(e.amount) }}{% else %}—{% endif %}</td>
+     <td class="num">Rs. {{ '{:,.2f}'.format(running.balance) }}</td>
+     <td class="action-cell"><form method="post" onsubmit="return confirm('Delete this cashbook record?')"><input type="hidden" name="action" value="delete_entry"><input type="hidden" name="day" value="{{ selected }}"><input type="hidden" name="entry_id" value="{{ e.id }}"><button class="delete">Delete</button></form></td>
+    </tr>
+   {% else %}
+    <tr><td colspan="6" class="muted">No cash transactions recorded for this date.</td></tr>
+   {% endfor %}
+  </tbody><tfoot><tr><th colspan="2">Daily Total</th><th class="num">Rs. {{ '{:,.2f}'.format(summary.cash_in) }}</th><th class="num">Rs. {{ '{:,.2f}'.format(summary.cash_out) }}</th><th class="num">Rs. {{ '{:,.2f}'.format(summary.remaining_balance) }}</th><th></th></tr></tfoot></table></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>Cash Denomination Count</h2><span class="muted">Count physical cash in hand</span></div>
+  <form method="post"><input type="hidden" name="action" value="day_details"><input type="hidden" name="day" value="{{ selected }}">
+   <div class="denom-grid">{% for d in denom_rows %}<label class="denom-card"><span><b>Rs. {{ d.value }}</b><small>Subtotal: Rs. {{ '{:,.0f}'.format(d.total) }}</small></span><input type="number" min="0" step="1" name="denom_{{ d.value }}" value="{{ d.count }}" aria-label="Count of Rs. {{ d.value }}"></label>{% endfor %}</div>
+   <p><strong>Cash Count Total: Rs. {{ '{:,.2f}'.format(cash_count_total) }}</strong></p>
+   <h3>Account Balances &amp; Daily Details</h3>
+   <div class="form-grid">
+    <label>Pramila Account Balance<input type="number" step="0.01" min="0" name="pramila_balance" value="{{ account_values.pramila_balance }}"></label>
+    <label>Anil Sir Balance<input type="number" step="0.01" min="0" name="anil_balance" value="{{ account_values.anil_balance }}"></label>
+    <label>eSewa Balance<input type="number" step="0.01" min="0" name="esewa_balance" value="{{ account_values.esewa_balance }}"></label>
+    <div class="note muted"><b>Extra Cash (Personal): Rs. {{ '{:,.2f}'.format(account_values.personal_cash) }}</b><br>Calculated from the physical cash count and NICA cash balance.</div>
+   </div>
+   {% if not opening_auto %}
+   <label style="margin-top:12px">Starting Opening Cash (Rs.)<input type="number" step="0.01" min="0" name="opening_amount" value="{{ '%.2f'|format(opening_amount) }}"></label>
+   {% else %}
+   <p class="note muted">Opening Cash is automatically carried forward from the previous day's Remaining Balance.</p>
+   {% endif %}
+   <label style="margin-top:12px">Notes<textarea name="note" rows="2" maxlength="2000" style="width:100%">{{ account_values.note }}</textarea></label>
+   <button class="btn">Save Daily Details</button>
+  </form>
+ </section>
+</main>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

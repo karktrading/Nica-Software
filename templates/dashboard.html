@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NICA | Admin Dashboard</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<style>
+.dash-extra{max-width:1180px;margin:0 auto 26px;padding:0 22px}.dash-extra h2{margin:24px 0 14px;color:#173b59}.dash-extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.dash-extra a{display:block;text-decoration:none;background:#fff;border:1px solid #e3eaf0;border-radius:14px;padding:18px;color:#173b59;box-shadow:0 5px 18px #173b5910}.dash-extra a strong{display:block;font-size:16px;margin-bottom:6px}.dash-extra a span{font-size:13px;color:#68798a}.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}.dash-stat{background:#fff;border:1px solid #e3eaf0;border-radius:12px;padding:14px}.dash-stat small{display:block;color:#68798a}.dash-stat b{font-size:25px;color:#173b59}.recent-bills{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}.recent-bills th,.recent-bills td{padding:11px;border-bottom:1px solid #e8edf2;text-align:left;font-size:13px}.recent-bills th{background:#f1f5f8;color:#173b59}.recent-bills a{display:inline;padding:0;border:0;box-shadow:none;color:#176a9a}.dash-extra .table-wrap{overflow-x:auto;border-radius:12px}
+
+/* Lavender dashboard shell inspired by the supplied reference */
+body.admin-home{margin:0!important;background:#f7f4fc!important;min-height:100vh}
+.admin-layout{display:flex;min-height:100vh}
+.nica-sidebar{width:250px;flex:0 0 250px;background:#eee7fb;border-right:1px solid #dfd2f3;padding:20px 13px;display:flex;flex-direction:column;gap:8px}
+.nica-side-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px;border-bottom:1px solid #ddcff0;margin-bottom:8px}
+.nica-side-brand img{width:45px;height:45px;object-fit:contain;background:#fff;border-radius:11px;padding:4px}
+.nica-side-brand strong{display:block;color:#4b3470;font-size:12px;line-height:1.35}
+.nica-side-brand small{color:#806b9f;font-size:11px}
+.nica-side-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#907eaa;padding:13px 11px 4px}
+.nica-side-link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;text-decoration:none;color:#594477;font-size:13px;font-weight:650;transition:.15s}
+.nica-side-link span{width:20px;text-align:center;font-size:16px;color:#8869b8}
+.nica-side-link:hover,.nica-side-link.active{background:#805fb5;color:#fff;filter:none}
+.nica-side-link:hover span,.nica-side-link.active span{color:#fff}
+.nica-side-bottom{margin-top:auto;border-top:1px solid #ddcff0;padding-top:12px}
+.nica-main{min-width:0;flex:1}
+body.admin-home .admin-topbar{min-height:70px;padding:10px 28px;border-radius:0;position:sticky;top:0;z-index:10}
+body.admin-home .admin-brand{display:none}
+body.admin-home .admin-shell{max-width:none;margin:0;padding:24px 28px 0}
+body.admin-home .admin-welcome{border-radius:14px;padding:24px 27px}
+body.admin-home .dash-extra{max-width:none;padding:0 28px 24px;margin-top:0}
+body.admin-home .dash-extra h2{color:#493365}
+body.admin-home .dash-extra a{border-color:#eadff8;color:#493365;box-shadow:0 5px 18px rgba(90,62,130,.06)}
+body.admin-home .dash-extra a span{color:#796b8b}
+body.admin-home .dash-stat{border-color:#eadff8;box-shadow:0 5px 18px rgba(90,62,130,.05)}
+body.admin-home .dash-stat b{color:#604783}
+body.admin-home .recent-bills th{background:#eee7fb;color:#493365}
+body.admin-home .recent-bills td{color:#514363}
+@media(max-width:850px){.nica-sidebar{width:205px;flex-basis:205px}.nica-main{min-width:0}body.admin-home .admin-shell{padding:18px 16px 0}body.admin-home .dash-extra{padding:0 16px 20px}}
+@media(max-width:650px){.admin-layout{display:block}.nica-sidebar{width:auto;display:flex;flex-direction:row;flex-wrap:wrap;padding:9px;gap:5px;border-right:0;border-bottom:1px solid #dfd2f3}.nica-side-brand{width:100%;padding:3px 5px 9px;margin:0}.nica-side-label{display:none}.nica-side-link{font-size:11px;padding:8px}.nica-side-link span{width:auto}.nica-side-bottom{margin:0;border:0;padding:0;display:contents}body.admin-home .admin-topbar{position:static;padding:10px 14px}body.admin-home .admin-top-actions{width:100%;justify-content:flex-start}body.admin-home .admin-shell{padding:14px 12px 0}body.admin-home .dash-extra{padding:0 12px 18px}.dash-extra-grid{grid-template-columns:1fr}}
+
+
+/* Pinned Management Centre in the left sidebar */
+.nica-sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  max-height:100vh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  align-self:flex-start;
+  box-sizing:border-box;
+  scrollbar-width:thin;
+}
+.management-side-title{margin-top:8px}
+.management-side-links{display:flex;flex-direction:column;gap:3px}
+.management-side-link{
+  font-size:11.5px;
+  line-height:1.3;
+  padding:8px 10px;
+  align-items:flex-start;
+  border:1px solid transparent;
+}
+.management-side-link:hover{background:#805fb5;color:#fff}
+.management-side-link:hover span{color:#fff}
+.management-side-link strong{font-size:11.5px;font-weight:650}
+.management-side-link span{display:none}
+@media(max-width:650px){
+  .nica-sidebar{position:static;height:auto;max-height:none;overflow:visible}
+  .management-side-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .management-side-link{font-size:10.5px;padding:7px}
+}
+
+
+/* Single-page content area: keep the lavender sidebar visible */
+.nica-page-frame-wrap{display:none;padding:0 18px 18px;min-width:0}
+.nica-page-frame-wrap.is-open{display:block}
+.nica-page-frame-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;margin:0 0 12px;background:#fff;border:1px solid #e8def5;
+  border-radius:12px;color:#594477}
+.nica-page-frame-toolbar strong{font-size:14px}
+.nica-page-frame-toolbar button{border:0;border-radius:8px;background:#805fb5;color:#fff;
+  padding:9px 14px;font-weight:700;cursor:pointer}
+.nica-page-frame{display:block;width:100%;height:calc(100vh - 150px);min-height:650px;
+  border:1px solid #e8def5;border-radius:12px;background:#fff}
+.nica-main.page-frame-active>.admin-shell,
+.nica-main.page-frame-active>.dash-extra{display:none!important}
+.nica-main.page-frame-active>.nica-page-frame-wrap{display:block}
+.management-side-link.is-selected{background:#805fb5;color:#fff}
+.management-side-link.is-selected strong{color:#fff}
+@media(max-width:650px){
+  .nica-page-frame-wrap{padding:0 8px 12px}
+  .nica-page-frame{height:calc(100vh - 190px);min-height:560px}
+  .nica-page-frame-toolbar{padding:10px}
+}
+
+
+/* Organised, expandable Management Centre */
+.management-side-title{margin-top:14px!important}
+.management-side-links{display:flex;flex-direction:column;gap:7px}
+.management-group{border:1px solid #dfd2f0;border-radius:11px;background:rgba(255,255,255,.55);overflow:hidden}
+.management-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;color:#594477;font-size:12px;font-weight:750}
+.management-group summary::-webkit-details-marker{display:none}
+.management-group summary:after{content:'＋';font-size:15px;color:#8768b3}
+.management-group[open] summary:after{content:'−'}
+.management-group[open] summary{background:#e5d9f5;color:#4d3474}
+.management-group-items{padding:5px;display:flex;flex-direction:column;gap:2px}
+.management-group .management-side-link{padding:9px 10px;margin:0;border-radius:8px;font-size:11.5px}
+.management-group .management-side-link strong{font-size:11.5px}
+@media(max-width:650px){.management-side-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.management-group summary{font-size:10.5px;padding:9px}.management-group-items{grid-column:1/-1}.management-group[open]{grid-column:1/-1}}
+
+
+.nica-nav-search{padding:12px 8px 10px;border-bottom:1px solid #ddcff0;margin-bottom:6px}.nica-nav-search label{display:block;color:#604783;font-weight:800;font-size:12px;margin:0 0 7px}.nica-nav-searchbox{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #d9c9ed;border-radius:10px;padding:0 9px}.nica-nav-searchbox span{font-size:20px;color:#8b70b4}.nica-nav-searchbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:10px 0;color:#493365;font-size:12px}.nica-nav-searchbox kbd{background:#f2edf8;border:1px solid #e3d8ef;border-radius:5px;padding:2px 5px;color:#8a78a0;font-size:10px}.nica-nav-search small{display:block;color:#8a78a0;font-size:10px;margin:6px 2px 0}.management-group.search-hidden,.management-side-link.search-hidden,.nica-side-link.search-hidden{display:none!important}
+.dash-quick{padding:2px 28px 22px}.dash-section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:0 0 13px}.dash-section-heading span{font-size:10px;letter-spacing:1.4px;font-weight:850;color:#9279b5}.dash-section-heading h2{margin:4px 0 0;color:#493365;font-size:21px}.dash-section-heading p{margin:0;color:#837693;font-size:12px}.dash-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.dash-quick-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:142px;padding:17px;text-decoration:none;background:linear-gradient(145deg,#fff,#faf7ff);border:1px solid #e8def5;border-radius:15px;box-shadow:0 7px 22px rgba(90,62,130,.055);transition:transform .16s,box-shadow .16s,border-color .16s}.dash-quick-card:hover{transform:translateY(-3px);border-color:#bca5dc;box-shadow:0 12px 26px rgba(90,62,130,.12)}.dash-quick-card i{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#eee7fb;color:#7656a6;font-size:18px;font-style:normal;font-weight:800}.dash-quick-card strong{color:#493365;font-size:14px}.dash-quick-card small{color:#81748f;font-size:11px}.dash-quick-card b{margin-top:auto;color:#805fb5;font-size:11px}
+@media(max-width:650px){.dash-quick{padding:0 12px 18px}.dash-section-heading{display:block}.dash-section-heading p{margin-top:6px}.dash-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-quick-card{padding:13px;min-height:135px}.nica-nav-search{width:100%}}
+
+
+/* Scroll performance fix: avoid nested smooth-scroll/animated painting */
+html, body.admin-home { scroll-behavior:auto !important; }
+body.admin-home { overflow-y:auto; overscroll-behavior-y:contain; }
+.nica-sidebar { overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; scroll-behavior:auto; }
+body.admin-home .admin-topbar { position:relative; }
+.dash-quick-card { transition:border-color .12s ease; }
+.dash-quick-card:hover { transform:none; box-shadow:0 7px 22px rgba(90,62,130,.055); }
+</style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-home">
+<div class="admin-layout">
+<aside class="nica-sidebar">
+  <div class="nica-side-brand"><img src="{{ url_for('static',filename='nica-logo.webp') }}" alt="NICA"><div><strong>NEPAL INSTITUTE OF CULINARY ARTS</strong><small>Administration</small></div></div>
+<div class="nica-nav-search"><label for="nica-menu-search">Find anything</label><div class="nica-nav-searchbox"><span>⌕</span><input id="nica-menu-search" type="search" placeholder="Search students, fees, reports..." autocomplete="off"><kbd>/</kbd></div><small id="nica-search-hint">Search all available menu items</small></div>  <a class="nica-side-link active" href="{{ url_for('dashboard') }}"><span>⌂</span>Dashboard</a>
+  <div class="nica-side-label">ACADEMIC MANAGEMENT</div>
+  {% if staff_can('students') %}<a class="nica-side-link" href="{{ url_for('students') }}"><span>♙</span>Students</a>{% endif %}
+  {% if staff_can('attendance') %}<a class="nica-side-link" href="{{ url_for('manual_attendance') }}"><span>✓</span>Attendance</a>{% endif %}
+  {% if staff_can('courses_batches') %}<a class="nica-side-link" href="{{ url_for('courses') }}"><span>▣</span>Courses</a><a class="nica-side-link" href="{{ url_for('batches') }}"><span>▤</span>Batches</a>{% endif %}
+  {% if staff_can('reports') %}<a class="nica-side-link" href="{{ url_for('attendance_reports') }}"><span>▥</span>Reports</a>{% endif %}
+  <div class="nica-side-label">INSTITUTE SERVICES</div>
+  {% if staff_can('fees') %}<a class="nica-side-link" href="{{ url_for('fee_bills') }}"><span>▤</span>Fee Management</a>{% endif %}
+  {% if staff_can('communication') %}<a class="nica-side-link" href="{{ url_for('messenger_home') }}"><span>✉</span>NICA Connect</a>{% endif %}
+  {% if staff_can('inventory') %}<a class="nica-side-link" href="{{ url_for('inventory') }}"><span>▦</span>Inventory</a>{% endif %}
+  {% if admin %}<a class="nica-side-link" href="{{ url_for('settings') }}"><span>⚙</span>Settings</a>{% endif %}
+  <div class="nica-side-label management-side-title">MANAGEMENT CENTRE</div><div class="management-side-links">
+{% if admin %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('staff_management') }}"><strong>Staff Access &amp; Permissions</strong><span>Create staff logins and control each staff member’s module access.</span></a>{% endif %}
+{% if staff_can("counselling") %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('counselling') }}"><strong>Counselling &amp; Admission Enquiries</strong><span>Record prospective students, course interests, follow-ups and counselling history.</span></a>{% endif %}{% if staff_can('attendance') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('manual_attendance') }}"><strong>Manual Attendance & Corrections</strong><span>Add past attendance and correct records.</span></a>{% endif %}{% if staff_can('students') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('students') }}"><strong>Student Management</strong><span>Add, edit and manage student profiles, including downloadable personal information PDFs.</span></a>{% endif %}{% if staff_can('assignments') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('assignment_tracker') }}"><strong>Certificate III Assignment Tracker</strong><span>View student assignment completion and record Re-Attempt status.</span></a>{% endif %}{% if staff_can('recipes') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('recipe_library') }}"><strong>Recipe Library</strong><span>Admin-only collection of recipe photos, PDFs and Word documents.</span></a>{% endif %}{% if staff_can('communication') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('communication_centre') }}"><strong>WhatsApp Communication Centre</strong><span>Prepare manual WhatsApp messages for students, courses and batches.</span></a>{% endif %}{% if staff_can('communication') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('messenger_home') }}"><strong>NICA Connect · Staff &amp; Student Messenger</strong><span>Open private chats with students and staff, join groups, and send institute announcements.</span></a>{% endif %}{% if staff_can('communication') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('student_concerns') }}"><strong>Student Concern Box</strong><span>Review student concerns, reply and update their status.</span></a>{% endif %}{% if staff_can('courses_batches') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('courses') }}"><strong>Course Management</strong><span>Create and manage courses.</span></a>{% endif %}{% if staff_can('courses_batches') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('batches') }}"><strong>Batch &amp; Course Schedule</strong><span>Manage batches and set course start and expected end dates shown in the Student Portal.</span></a>{% endif %}{% if staff_can('notices_holidays') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('holidays') }}"><strong>Holiday Management</strong><span>Manage single, bulk and date-range holidays.</span></a>{% endif %}{% if staff_can('reports') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('attendance_reports') }}"><strong>Attendance Reports</strong><span>Daily, monthly and yearly reports.</span></a>{% endif %}{% if staff_can('fees') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('fee_bills') }}"><strong>Digital Fee Bills</strong><span>Create, print and review student bills.</span></a>{% endif %}{% if staff_can('fees') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('fee_management') }}"><strong>Fee Management</strong><span>Total collection, outstanding and installment overview.</span></a>{% endif %}{% if staff_can('fees') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('fee_installments') }}"><strong>Three-Installment Plans</strong><span>Set each student course fee and installment amounts.</span></a>{% endif %}{% if staff_can('fees') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('fee_payment_history') }}"><strong>Student Payment History</strong><span>View student-wise bills and received payments.</span></a>{% endif %}{% if staff_can('fees') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('fee_collection_reports') }}"><strong>Fee Collection Reports</strong><span>Filter and export collection reports.</span></a>{% endif %}{% if staff_can('notices_holidays') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('notice_management') }}"><strong>Notice Management</strong><span>Set the default notice shown on bills.</span></a>{% endif %}{% if staff_can('cashbook') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('cashbook') }}"><strong>Cashbook &amp; Daily Reconciliation</strong><span>Record daily cash transactions and view monthly and yearly financial reports.</span></a>{% endif %}{% if staff_can('inventory') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('inventory') }}"><strong>Inventory / Stock Management</strong><span>Manage stock in, stock out, remaining balance and reorder levels.</span></a>{% endif %}{% if staff_can('equipment') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('equipment_inventory') }}"><strong>Kitchen Equipment Register</strong><span>Record kitchen equipment, condition, location and photos captured directly from a device camera.</span></a>{% endif %}{% if admin %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('settings') }}"><strong>System Settings</strong><span>Institute, attendance and security settings.</span></a>{% endif %}{% if admin %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('database_backups') }}"><strong>Database Backup & Recovery</strong><span>Download and restore database backups.</span></a>{% endif %}{% if staff_can('reports') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('export') }}"><strong>Export Attendance</strong><span>Download attendance register in Excel.</span></a>{% endif %}{% if staff_can('attendance') %}<a class="nica-side-link management-side-link" target="nica-content-frame" href="{{ url_for('import_excel') }}"><strong>Import Attendance</strong><span>Upload an existing monthly register.</span></a>{% endif %}</div><div class="nica-side-bottom"><a class="nica-side-link" href="{{ url_for('home') }}"><span>↗</span>Student Portal</a><a class="nica-side-link" href="{{ url_for('admin_logout') }}"><span>⇥</span>Log out</a></div>
+</aside>
+<div class="nica-main">
+<header class="admin-topbar"><div class="admin-brand"><img class="admin-brand-logo" src="{{ url_for('static',filename='nica-logo.webp') }}" alt="NICA"><div><strong>NEPAL INSTITUTE OF CULINARY ARTS</strong><span>Administration</span></div></div><div class="admin-top-actions"><span class="admin-status"><i></i> {% if admin %}Main Admin session active{% else %}Staff session active · {{ staff_user.display_name if staff_user else "Staff" }}{% endif %}</span><a href="{{ url_for('home') }}">Student Portal</a>{% if admin or staff_can('communication') %}<a class="logout-link" style="background:#f1ebf8;color:#684b8e;border:1px solid #e4d9ef" href="{{ url_for('messenger_home') }}">✉ NICA Connect</a>{% endif %}<a class="logout-link" href="{{ url_for('admin_logout') }}">Log out</a></div></header>
+<div class="nica-page-frame-wrap" id="nica-page-frame-wrap">
+  <div class="nica-page-frame-toolbar">
+    <strong id="nica-current-page">Management Centre</strong>
+    <button type="button" id="nica-back-dashboard">← Back to Dashboard</button>
+  </div>
+  <iframe class="nica-page-frame" id="nica-content-frame" name="nica-content-frame"
+          title="NICA Administration content" loading="lazy"></iframe>
+</div>
+<main class="admin-shell"><section class="admin-welcome"><div><p class="admin-eyebrow">NEPAL INSTITUTE OF CULINARY ARTS · ADMINISTRATION</p><h1>Dashboard</h1><p>Manage attendance, students, fees, notices and institute settings.</p></div><div class="admin-date"><span>NEPAL STANDARD TIME</span><strong id="admin-clock">--:--</strong><small id="admin-date">Loading...</small></div></section>
+{% if admin or staff_can('students') or staff_can('attendance') or staff_can('reports') %}<section class="stat-grid"><article class="stat-card"><span class="stat-icon">▣</span><div><small>Courses</small><strong>{{ counts.courses }}</strong></div></article><article class="stat-card"><span class="stat-icon">▤</span><div><small>Batches</small><strong>{{ counts.batches }}</strong></div></article><article class="stat-card"><span class="stat-icon">♙</span><div><small>Students</small><strong>{{ counts.students }}</strong></div></article><article class="stat-card"><span class="stat-icon">✓</span><div><small>Attendance records</small><strong>{{ counts.attendance }}</strong></div></article></section>{% endif %}</main>
+
+<section class="dash-quick"><div class="dash-section-heading"><div><span>QUICK ACCESS</span><h2>Where would you like to go?</h2></div><p>Open a module directly without searching through menus.</p></div><div class="dash-quick-grid">
+{% if staff_can('students') %}<a class="dash-quick-card" href="{{ url_for('students') }}" target="nica-content-frame"><i>♙</i><strong>Students</strong><small>Profiles, documents &amp; records</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('attendance') %}<a class="dash-quick-card" href="{{ url_for('manual_attendance') }}" target="nica-content-frame"><i>✓</i><strong>Attendance</strong><small>Daily attendance &amp; corrections</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('fees') %}<a class="dash-quick-card" href="{{ url_for('fee_management') }}" target="nica-content-frame"><i>रु</i><strong>Fees &amp; Payments</strong><small>Collection and outstanding fees</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('cashbook') %}<a class="dash-quick-card" href="{{ url_for('cashbook') }}" target="nica-content-frame"><i>▤</i><strong>Cashbook</strong><small>Daily cash and bank records</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('courses_batches') %}<a class="dash-quick-card" href="{{ url_for('courses') }}" target="nica-content-frame"><i>▣</i><strong>Courses &amp; Batches</strong><small>Course and batch management</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('reports') %}<a class="dash-quick-card" href="{{ url_for('attendance_reports') }}" target="nica-content-frame"><i>▥</i><strong>Reports</strong><small>View and export records</small><b>Open module →</b></a>{% endif %}
+{% if staff_can('communication') %}<a class="dash-quick-card" href="{{ url_for('messenger_home') }}" target="nica-content-frame"><i>✉</i><strong>NICA Connect</strong><small>Messages and student concerns</small><b>Open module →</b></a>{% endif %}
+{% if admin %}<a class="dash-quick-card" href="{{ url_for('settings') }}" target="nica-content-frame"><i>⚙</i><strong>Settings</strong><small>Institute and attendance settings</small><b>Open module →</b></a>{% endif %}
+</div></section>
+
+<section class="dash-extra">{% if admin or staff_can('attendance') or staff_can('reports') %}<h2>Today's Attendance</h2><div class="dash-stats"><div class="dash-stat"><small>Present</small><b>{{ counts.today_present }}</b></div><div class="dash-stat"><small>Late</small><b>{{ counts.today_late }}</b></div><div class="dash-stat"><small>Absent</small><b>{{ counts.today_absent }}</b></div><div class="dash-stat"><small>Excused / Sick</small><b>{{ counts.today_excused }}</b></div><div class="dash-stat"><small>Holiday</small><b>{{ counts.today_holiday }}</b></div><div class="dash-stat"><small>Active students</small><b>{{ counts.active_students }}</b></div></div>{% endif %}
+
+{% if recent_bills %}<h2>Recent Fee Bills</h2><div class="table-wrap"><table class="recent-bills"><thead><tr><th>Bill No.</th><th>Date</th><th>Student</th><th>Total</th><th>Received</th><th></th></tr></thead><tbody>{% for b in recent_bills %}<tr><td>{{ b.bill_no }}</td><td>{{ b.bill_date }}</td><td>{{ b.name }} · {{ b.student_code }}</td><td>Rs. {{ '{:,.0f}'.format(b.total) }}</td><td>Rs. {{ '{:,.0f}'.format(b.paid) }}</td><td><a href="{{ url_for('view_fee_bill',bill_id=b.id) }}">View / Print</a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<footer style="padding:24px 0;color:#718093;font-size:12px">© Nepal Institute of Culinary Arts · Attendance Administration</footer></section>
+<script>function refreshAdminClock(){const n=new Date();document.getElementById('admin-clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(n);document.getElementById('admin-date').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(n)}refreshAdminClock();setInterval(refreshAdminClock,1000);</script>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</div></div>
+
+<script>
+(function organiseManagementCentre(){
+  const container = document.querySelector('.management-side-links');
+  if (!container) return;
+  const groups = [
+    {name:'Students & Admissions', icon:'♙', test:/Counselling|Student Management|Assignment Tracker|Recipe Library/i},
+    {name:'Attendance', icon:'✓', test:/Manual Attendance/i},
+    {name:'Communication', icon:'✉', test:/WhatsApp|Student Chat|NICA Connect|Student Concern/i},
+    {name:'Finance & Fees', icon:'₹', test:/Fee|Payment|Cashbook/i},
+    {name:'Courses & Operations', icon:'▣', test:/Course Management|Batch & Course|Inventory|Equipment Register/i},
+    {name:'Reports & Exports', icon:'▥', test:/Reports|Export|Import/i},
+    {name:'System & Settings', icon:'⚙', test:/Staff Access|Holiday|Notice|System Settings|Database Backup/i}
+  ];
+  const links = Array.from(container.querySelectorAll(':scope > a.management-side-link'));
+  if (!links.length) return;
+  const buckets = groups.map(g => ({...g, links:[]}));
+  links.forEach(link => {
+    const label = link.querySelector('strong')?.textContent.trim() || '';
+    let group = buckets.find(g => g.test.test(label));
+    if (!group) group = buckets[buckets.length - 1];
+    group.links.push(link);
+  });
+  container.replaceChildren();
+  buckets.filter(g => g.links.length).forEach((group, index) => {
+    const details = document.createElement('details');
+    details.className = 'management-group';
+    if (index === 0) details.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = group.icon + '  ' + group.name + '  (' + group.links.length + ')';
+    const items = document.createElement('div');
+    items.className = 'management-group-items';
+    group.links.forEach(link => items.appendChild(link));
+    details.append(summary, items);
+    container.appendChild(details);
+  });
+})();
+</script>
+<script>
+(function () {
+  const main = document.querySelector('.nica-main');
+  const sidebar = document.querySelector('.nica-sidebar');
+  const frame = document.getElementById('nica-content-frame');
+  const wrap = document.getElementById('nica-page-frame-wrap');
+  const title = document.getElementById('nica-current-page');
+  const back = document.getElementById('nica-back-dashboard');
+  if (!main || !sidebar || !frame || !wrap || !title || !back) return;
+
+  function showDashboard() {
+    main.classList.remove('page-frame-active');
+    wrap.classList.remove('is-open');
+    sidebar.querySelectorAll('.nica-side-link').forEach(function (item) {
+      item.classList.remove('is-selected', 'active');
+    });
+    const dashboardLink = Array.from(sidebar.querySelectorAll('.nica-side-link'))
+      .find(function (item) { return item.textContent.trim().includes('Dashboard'); });
+    if (dashboardLink) dashboardLink.classList.add('active');
+    frame.src = 'about:blank';
+    title.textContent = 'Dashboard';
+  }
+
+  // Keep the left navigation in place for every admin module.
+  sidebar.querySelectorAll('a.nica-side-link').forEach(function (link) {
+    const label = link.textContent.trim();
+    if (label === 'Student Portal' || label === 'Log out') return;
+
+    if (label.includes('Dashboard')) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        showDashboard();
+      });
+      return;
+    }
+
+    link.setAttribute('target', 'nica-content-frame');
+    link.addEventListener('click', function () {
+      main.classList.add('page-frame-active');
+      wrap.classList.add('is-open');
+      sidebar.querySelectorAll('.nica-side-link').forEach(function (item) {
+        item.classList.remove('is-selected', 'active');
+      });
+      link.classList.add('is-selected');
+      title.textContent = link.querySelector('strong')?.textContent.trim() || label;
+    });
+  });
+
+  back.addEventListener('click', showDashboard);
+
+  frame.addEventListener('load', function () {
+    try {
+      const doc = frame.contentDocument;
+      const pageTitle = doc && doc.querySelector('h1, h2');
+      if (pageTitle && pageTitle.textContent.trim()) {
+        title.textContent = pageTitle.textContent.trim();
+      }
+    } catch (e) {
+      // Keep the selected sidebar label if the browser restricts frame access.
+    }
+  });
+})();
+</script>
+
+<script>(function(){const input=document.getElementById('nica-menu-search'),sidebar=document.querySelector('.nica-sidebar');if(!input||!sidebar)return;function filterMenu(){const q=input.value.trim().toLocaleLowerCase();let shown=0;sidebar.querySelectorAll(':scope > a.nica-side-link').forEach(a=>a.classList.toggle('search-hidden',!!q&&!a.textContent.toLocaleLowerCase().includes(q)));sidebar.querySelectorAll('.management-group').forEach(group=>{let count=0;group.querySelectorAll('.management-side-link').forEach(link=>{const ok=!q||link.textContent.toLocaleLowerCase().includes(q);link.classList.toggle('search-hidden',!ok);if(ok)count++;});group.classList.toggle('search-hidden',count===0);if(q&&count)group.open=true;shown+=count;});const hint=document.getElementById('nica-search-hint');if(hint)hint.textContent=q?(shown?'Matching menu items are shown':'No matching menu items'):'Search all available menu items';}input.addEventListener('input',filterMenu);document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();input.focus();}if(e.key==='Escape'&&document.activeElement===input){input.value='';filterMenu();input.blur();}});document.querySelectorAll('.dash-quick-card[target="nica-content-frame"]').forEach(link=>link.addEventListener('click',()=>{const main=document.querySelector('.nica-main'),wrap=document.getElementById('nica-page-frame-wrap'),frame=document.getElementById('nica-content-frame'),title=document.getElementById('nica-current-page');if(main)main.classList.add('page-frame-active');if(wrap)wrap.classList.add('is-open');if(frame)frame.src=link.href;if(title)title.textContent=link.querySelector('strong')?.textContent||'Management Centre';}));})();</script>
+</body></html>

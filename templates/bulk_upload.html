@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bulk Certificate Upload | NICA</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="admin-page"><header><b>NICA · Bulk Certificate Upload</b><nav><a href="{{url_for('students')}}">Students</a><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header><main><h1>Bulk Certificate Upload</h1><p>Choose multiple files, or include one or more ZIP archives. Files are matched to students using the Student ID in each filename.</p><section class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="stage" value="1"><label>Document category<input name="category" value="Certificate" maxlength="80"></label><label>Select files and/or ZIP archives<input type="file" name="documents" multiple required accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.zip"></label><p><small>Supported: PDF, images, Word, Excel, PowerPoint, OpenDocument, RTF, TXT and CSV. Maximum 128 MB per request, 100 MB extracted from ZIPs, and 25 MB per file.</small></p><button type="submit">Upload &amp; Preview Matches</button></form></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

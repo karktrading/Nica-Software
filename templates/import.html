@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Import Attendance | NICA</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+<body>
+<header><b>NEPAL INSTITUTE OF CULINARY ARTS</b><nav><a href="{{ url_for('dashboard') }}">Admin Dashboard</a><a href="{{ url_for('students') }}">Students</a><a href="{{ url_for('admin_logout') }}">Log out</a></nav></header>
+<main>
+  <h1>Import Attendance from Excel</h1>
+  <p>Upload an existing monthly attendance register in <strong>.xlsx</strong> format.</p>
+  {% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}
+  <section class="card">
+    <h2>Upload Excel Register</h2>
+    <p>Supported format: a register with a title such as <strong>Attendance Register – August 2026</strong>, a <strong>Student ID</strong> column, day-number columns (1–31), and attendance codes P, L, A, E or S.</p>
+    <form method="post" enctype="multipart/form-data">
+      <label>Choose Excel file (.xlsx)<input type="file" name="excel_file" accept=".xlsx" required></label>
+      <button type="submit" name="action" value="preview">Upload and Preview</button>
+    </form>
+  </section>
+  {% if summary %}
+  <section class="card">
+    <h2>Import Preview</h2>
+    <div class="grid">
+      <div class="card"><small>Month</small><strong>{{ summary.month }}</strong></div>
+      <div class="card"><small>Attendance cells found</small><strong>{{ summary.total }}</strong></div>
+      <div class="card"><small>Matched student IDs</small><strong>{{ summary.matched }}</strong></div>
+      <div class="card"><small>Unknown student IDs</small><strong>{{ summary.missing }}</strong></div>
+    </div>
+    <p>Only attendance for students already registered in this website will be imported. Existing attendance for the same student and date will be kept; duplicates are skipped. Unknown Student IDs will be skipped.</p>
+    <form method="post" onsubmit="return confirm('Import these attendance records? Existing records will not be overwritten.')">
+      <button type="submit" name="action" value="commit">Confirm and Import Attendance</button>
+    </form>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>Important</h2>
+    <ul>
+      <li>Make a backup of <strong>nica.db</strong> before importing.</li>
+      <li>This feature imports attendance only; it does not create new student accounts.</li>
+      <li>Blank cells are ignored. Valid codes are P, L, A, E and S.</li>
+      <li>For now, the first worksheet in the Excel workbook is read.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign In | Nepal Institute of Culinary Arts</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#8d78bd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <style>
+    :root{--lavender:#8d78bd;--lavender-deep:#6e589f;--lavender-light:#eee9f7;--ink:#28243a;--muted:#777287;--line:#e9e4f1}
+    *{box-sizing:border-box}
+    body.nica-login-page{margin:0;min-height:100vh;background:#f8f6fb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .login-shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);padding:22px;gap:22px}
+    .login-brand-panel{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 44px);border-radius:28px;background:linear-gradient(145deg,#a797ce 0%,#8d78bd 48%,#705b9f 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:62px 8%;text-align:center;box-shadow:0 18px 50px rgba(89,69,130,.18)}
+    .login-brand-panel:before,.login-brand-panel:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;z-index:-1}
+    .login-brand-panel:before{width:560px;height:560px;top:-230px;left:-190px;box-shadow:0 0 0 42px rgba(255,255,255,.035),0 0 0 90px rgba(255,255,255,.025)}
+    .login-brand-panel:after{width:470px;height:470px;right:-210px;bottom:-220px;box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 82px rgba(255,255,255,.025)}
+    .brand-content{width:min(100%,590px);position:relative;z-index:1}
+    .brand-topline{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(255,255,255,.12);font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:34px}
+    .brand-topline span{width:7px;height:7px;border-radius:50%;background:#f3eaff;box-shadow:0 0 0 4px rgba(255,255,255,.13)}
+    .brand-logo{width:126px;height:126px;object-fit:contain;padding:12px;border-radius:28px;background:rgba(255,255,255,.96);box-shadow:0 14px 35px rgba(47,34,78,.18);margin:0 auto 26px}
+    .brand-name{font-size:clamp(27px,3.2vw,45px);font-weight:850;line-height:1.12;letter-spacing:.2px;margin:0;text-shadow:0 2px 12px rgba(53,38,83,.12)}
+    .brand-tagline{font-size:18px;font-weight:750;margin:18px 0 13px;letter-spacing:.2px}
+    .brand-description{font-size:16px;line-height:1.75;max-width:465px;margin:0 auto;color:rgba(255,255,255,.88)}
+    .brand-divider{width:58px;height:3px;border-radius:9px;background:rgba(255,255,255,.72);margin:27px auto 23px}
+    .brand-pill-row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+    .brand-pill{padding:9px 14px;border:1px solid rgba(255,255,255,.24);border-radius:99px;background:rgba(255,255,255,.10);font-size:12px;font-weight:650;letter-spacing:.2px}
+    .brand-bottom{position:absolute;bottom:25px;left:20px;right:20px;color:rgba(255,255,255,.68);font-size:11px;letter-spacing:.7px;text-align:center}
+    .login-side{display:flex;align-items:center;justify-content:center;padding:38px 5%;min-width:0}
+    .login-wrap{width:min(100%,455px)}
+    .login-kicker{text-align:center;color:var(--lavender-deep);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin:0 0 12px}
+    .login-heading{text-align:center;color:var(--ink);font-size:clamp(28px,3vw,36px);font-weight:850;letter-spacing:-1px;margin:0 0 30px}
+    .login-card{background:#fff;border:1px solid rgba(141,120,189,.13);border-radius:25px;padding:39px 38px 34px;box-shadow:0 20px 55px rgba(66,49,99,.09),0 3px 10px rgba(66,49,99,.035)}
+    .login-card h1{text-align:center;font-size:27px;line-height:1.2;letter-spacing:-.5px;margin:0 0 9px;color:var(--ink)}
+    .login-subtitle{text-align:center;color:var(--muted);margin:0 0 30px;font-size:14px}
+    .login-card label.field-label{display:block;font-weight:750;font-size:13px;margin:0 0 19px;color:#39334b}
+    .field-wrap{position:relative;margin-top:9px}
+    .field-wrap .field-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:15px;color:#9588ad;pointer-events:none}
+    .login-card input[type=text],.login-card input[type=password]{width:100%;height:54px;padding:0 15px 0 43px;border:1px solid #e4deed;border-radius:12px;font-size:14px;outline:none;background:#fcfbfe;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+    .login-card input::placeholder{color:#aaa4b6}
+    .login-card input:focus{border-color:var(--lavender);background:#fff;box-shadow:0 0 0 4px rgba(141,120,189,.13)}
+    .login-options{display:flex;align-items:center;gap:9px;color:#777287;font-size:12px;margin:3px 0 22px}
+    .login-options input{width:16px;height:16px;accent-color:var(--lavender-deep)}
+    .login-submit{width:100%;height:54px;border:0;border-radius:12px;background:linear-gradient(100deg,#8d78bd,#705b9f);color:#fff;font-weight:800;font-size:15px;letter-spacing:.2px;cursor:pointer;box-shadow:0 9px 20px rgba(112,91,159,.22);transition:transform .2s,box-shadow .2s,filter .2s}
+    .login-submit:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(112,91,159,.27);filter:brightness(1.04)}
+    .login-submit:active{transform:translateY(0)}
+    .login-flash{padding:12px 14px;border-radius:11px;margin:0 0 18px;font-size:13px;line-height:1.45}
+    .login-flash.error{background:#fff0f1;color:#a22b40;border:1px solid #f6d9de}
+    .login-flash.success{background:#effaf3;color:#176b3a;border:1px solid #d5efdf}
+    .login-security{text-align:center;color:#938ca0;font-size:11px;margin:20px 0 0;line-height:1.6}
+    .login-footer{text-align:center;color:#918b9d;font-size:12px;line-height:1.8;margin-top:25px}
+    .login-footer strong{color:var(--lavender-deep);font-weight:800}
+    @media(max-width:900px){.login-shell{grid-template-columns:minmax(0,1fr) minmax(360px,.9fr);padding:14px;gap:14px}.login-brand-panel{min-height:calc(100vh - 28px);padding:48px 7%}.brand-logo{width:108px;height:108px}.login-card{padding:34px 29px}}
+    @media(max-width:700px){.login-shell{grid-template-columns:1fr;padding:0;gap:0}.login-brand-panel{min-height:auto;border-radius:0 0 26px 26px;padding:31px 22px 35px}.brand-topline{margin-bottom:18px;font-size:10px}.brand-logo{width:76px;height:76px;border-radius:19px;padding:8px;margin-bottom:15px}.brand-name{font-size:25px}.brand-tagline{font-size:15px;margin:11px 0 7px}.brand-description{font-size:13px;line-height:1.5}.brand-divider{margin:16px auto 14px}.brand-pill{font-size:10px;padding:7px 11px}.brand-bottom{display:none}.login-side{padding:32px 19px 28px}.login-kicker{font-size:10px;margin-bottom:7px}.login-heading{font-size:28px;margin-bottom:20px}.login-card{padding:29px 23px 25px;border-radius:21px}.login-card h1{font-size:24px}.login-subtitle{margin-bottom:24px}.login-footer{margin-top:19px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body class="nica-login-page">
+  <main class="login-shell">
+    <section class="login-brand-panel" aria-label="Nepal Institute of Culinary Arts">
+      <div class="brand-content">
+        <div class="brand-topline"><span></span> NICA</div>
+        <img class="brand-logo" src="{{ url_for('static', filename='nica-logo.webp') }}" alt="Nepal Institute of Culinary Arts logo">
+        <h2 class="brand-name">NEPAL INSTITUTE<br>OF CULINARY ARTS</h2>
+        <p class="brand-tagline">Be skilled, be employed.</p>
+        <p class="brand-description">Building confident culinary professionals through practical learning, creativity and industry-focused training.</p>
+        <div class="brand-divider"></div>
+        <div class="brand-pill-row" aria-label="Institute values">
+          <span class="brand-pill">Professional Training</span>
+          <span class="brand-pill">Practical Learning</span>
+          <span class="brand-pill">Career Ready</span>
+        </div>
+      </div>
+      <div class="brand-bottom"><a href="https://www.nica.com.np" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">OFFICIAL WEBSITE · www.nica.com.np ↗</a></div>
+    </section>
+
+    <section class="login-side">
+      <div class="login-wrap">
+        <p class="login-kicker">Welcome to NICA</p>
+        <p class="login-heading">Your learning space.</p>
+        <div class="login-card">
+          <h1>Welcome Back</h1>
+          <p class="login-subtitle">Sign in to access your NICA portal</p>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+              <div class="login-flash {{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+          {% endwith %}
+          <form method="post" autocomplete="on">
+            <label class="field-label" for="username">Username / Student ID
+              <span class="field-wrap"><span class="field-icon" aria-hidden="true">♙</span><input id="username" type="text" name="username" placeholder="Enter your username or Student ID" autocomplete="username" required autofocus></span>
+            </label>
+            <label class="field-label" for="password">Password / PIN
+              <span class="field-wrap"><span class="field-icon" aria-hidden="true">▣</span><input id="password" type="password" name="password" placeholder="Enter your password or PIN" autocomplete="current-password" required></span>
+            </label>
+            <label class="login-options"><input type="checkbox" name="remember_me" value="yes"> Keep me signed in on this device</label>
+            <button class="login-submit" type="submit">Sign In <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="login-security">🔒 Secure access · Your account opens the portal assigned to you</p>
+        </div>
+        <p class="login-footer">© Nepal Institute of Culinary Arts<br><strong>Be skilled, be employed.</strong></p>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+</body>
+</html>

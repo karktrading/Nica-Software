@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NICA Recipe Library</title>
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+<style>
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.recipe-card{background:#fff;border:1px solid #e3e6ed;border-radius:14px;padding:16px;min-width:0}
+.recipe-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.recipe-files a{display:inline-block;padding:7px 10px;background:#f0edf8;border-radius:8px;text-decoration:none;overflow-wrap:anywhere}
+.recipe-thumb{width:100%;max-height:210px;object-fit:cover;border-radius:10px}
+.upload-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.recipe-upload-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.recipe-upload-option{border:1px solid #e3e6ed;border-radius:10px;padding:12px;min-width:0}
+.recipe-upload-option label{display:block;font-weight:600;margin-bottom:7px}
+.recipe-help{display:block;color:#666;font-size:.9rem;margin-top:5px}
+.recipe-file-input{width:100%;max-width:100%;font-size:16px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#7352a6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head>
+<body class="admin-page">
+<header><b>NICA · Recipe Library</b><nav><a href="{{url_for('dashboard')}}">Dashboard</a></nav></header>
+<main>
+<h1>Recipe Library</h1><p>Admin-only storage for recipe photographs, PDF files and Word documents.</p>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}
+<section class="card">
+<h2>Add Recipe</h2>
+<form method="post" enctype="multipart/form-data">
+<div class="upload-box">
+<label>Recipe name<input name="title" required></label>
+<label>Category<input name="category" list="recipe-categories" placeholder="Continental, Bakery, Asian..."><datalist id="recipe-categories">{% for c in categories %}<option value="{{c}}">{% endfor %}</datalist></label>
+</div>
+<label>Description / Notes<textarea name="description" rows="3"></textarea></label>
+<div class="recipe-upload-options">
+<div class="recipe-upload-option"><label for="new-recipe-camera">Take a photo with camera</label><input class="recipe-file-input" id="new-recipe-camera" type="file" name="photos" accept="image/*" capture="environment"><small class="recipe-help">Tap and choose Camera if your phone asks. If Camera is not offered, use Choose photos below.</small></div>
+<div class="recipe-upload-option"><label for="new-recipe-gallery">Choose photos from device</label><input class="recipe-file-input" id="new-recipe-gallery" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple><small class="recipe-help">Select one or more existing JPG, PNG or WEBP images.</small></div>
+<div class="recipe-upload-option"><label for="new-recipe-docs">Upload PDF or Word documents</label><input class="recipe-file-input" id="new-recipe-docs" type="file" name="files" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><small class="recipe-help">PDF, DOC and DOCX · maximum 25 MB per file.</small></div>
+</div>
+<p><button type="submit">Save Recipe</button></p>
+</form>
+</section>
+<section class="card"><h2>Find Recipes</h2><form method="get" class="upload-box"><label>Search<input name="q" value="{{q}}" placeholder="Recipe name or notes"></label><label>Category<select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{c}}" {% if selected_category==c %}selected{% endif %}>{{c}}</option>{% endfor %}</select></label><button type="submit">Search</button></form></section>
+<div class="recipe-grid">
+{% for r in recipes %}
+<article class="recipe-card">
+<form method="post" action="{{url_for('edit_recipe',recipe_id=r.id)}}"><label>Recipe name<input name="title" value="{{r.title}}" required></label><label>Category<input name="category" value="{{r.category}}"></label><label>Description / Notes<textarea name="description" rows="2">{{r.description}}</textarea></label><button type="submit">Update Recipe</button></form>
+{% set files=files_by_recipe.get(r.id,[]) %}
+{% for f in files %}{% if f.file_type in ['jpg','jpeg','png','webp'] %}<a href="{{url_for('recipe_file',file_id=f.id)}}" target="_blank"><img class="recipe-thumb" src="{{url_for('recipe_file',file_id=f.id)}}" alt="{{f.filename}}"></a>{% endif %}{% endfor %}
+<form method="post" enctype="multipart/form-data" action="{{url_for('add_recipe_files',recipe_id=r.id)}}" style="margin-top:12px">
+<div class="recipe-upload-options">
+<div class="recipe-upload-option"><label for="camera-{{r.id}}">Take a photo</label><input class="recipe-file-input" id="camera-{{r.id}}" type="file" name="photos" accept="image/*" capture="environment"><small class="recipe-help">Use your phone camera if available.</small></div>
+<div class="recipe-upload-option"><label for="gallery-{{r.id}}">Choose photos</label><input class="recipe-file-input" id="gallery-{{r.id}}" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></div>
+<div class="recipe-upload-option"><label for="docs-{{r.id}}">Add PDF / Word files</label><input class="recipe-file-input" id="docs-{{r.id}}" type="file" name="files" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple></div>
+</div><button type="submit">Add Files</button>
+</form>
+<div class="recipe-files">{% for f in files %}<a href="{{url_for('recipe_file',file_id=f.id)}}" target="_blank">{{'📄 ' if f.file_type not in ['jpg','jpeg','png','webp'] else '🖼 '}}{{f.filename}}</a><form method="post" action="{{url_for('delete_recipe_file',file_id=f.id)}}" onsubmit="return confirm('Delete this file?')"><button class="danger-button" type="submit">×</button></form>{% endfor %}</div>
+<form method="post" action="{{url_for('delete_recipe',recipe_id=r.id)}}" onsubmit="return confirm('Delete this recipe and all its files?')" style="margin-top:12px"><button class="danger-button" type="submit">Delete Recipe</button></form>
+</article>
+{% else %}<section class="card"><p>No recipes have been added yet.</p></section>{% endfor %}
+</div>
+</main>
+<script src="{{url_for('static',filename='nica-navigation.js')}}" defer></script><script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>

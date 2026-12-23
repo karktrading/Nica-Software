@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Portal Login</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7352a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NICA">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+</head><body class="student-home"><header class="site-header"><div class="brand"><img class="brand-logo" src="{{url_for('static',filename='nica-logo.webp')}}"><div class="brand-copy"><strong>NEPAL INSTITUTE OF CULINARY ARTS</strong><span>Student Portal</span></div></div><a class="admin-link" href="{{url_for('home')}}">Attendance</a></header><main class="home-main"><section class="attendance-card portal-login"><h1>Student Portal Login</h1><p>Sign in to view your own student information.</p>{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}<form method="post" class="attendance-form" id="studentLoginForm" autocomplete="on">
+<label>Student ID<input id="student_code" name="student_code" autocomplete="username" required></label>
+<label>PIN<input id="student_pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required></label>
+<label class="remember-me" style="display:flex;align-items:center;gap:9px;font-weight:500;margin:4px 0 12px;">
+<input type="checkbox" id="remember_me" name="remember_me" style="width:18px;height:18px;"> Keep me signed in on this device for 30 days
+</label>
+<button class="checkin-button" type="submit">Sign In</button>
+</form>
+<script>
+(() => {
+  const form = document.getElementById('studentLoginForm');
+  const user = document.getElementById('student_code');
+  const pin = document.getElementById('student_pin');
+  const remember = document.getElementById('remember_me');
+  const storageKey = 'nica_student_saved_login_v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && typeof saved.username === 'string' && typeof saved.pin === 'string') {
+      user.value = saved.username;
+      pin.value = saved.pin;
+      remember.checked = true;
+    }
+  } catch (e) { localStorage.removeItem(storageKey); }
+  form.addEventListener('submit', () => {
+    if (remember.checked) {
+      localStorage.setItem(storageKey, JSON.stringify({username:user.value.trim(), pin:pin.value}));
+    } else {
+      localStorage.removeItem(storageKey);
+    }
+  });
+})();
+</script><p class="privacy-note">Remember Me keeps you signed in on this device for up to 30 days. Your PIN is not stored by the website. Use this option only on your personal device.</p></section></main>
+<script src="{{ url_for('static', filename='nica-navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+<script src="{{ url_for('static', filename='nica-camera.js') }}" defer></script>
+</body></html>
